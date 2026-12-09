@@ -142,3 +142,36 @@ Hook `PreToolUse` (`scripts/git_gate.py`, testado em lógica e em sessão real),
 
 ## D-047 — 2026-12-09 — Ativação permanente dos hooks
 `.claude/settings.json` versionado com `SessionStart` (fail-open) e `PreToolUse` Git Gate com `onFailure:"block"` (fail-closed); caminhos por `${CLAUDE_PROJECT_DIR}`. Validação: 3 chamadas `-p` + teste interativo humano (Yes executa, No = "Did not run 1 call"). Recuperação e configuração de novo clone em `EFFICIENCY.md` §10. **Por quê:** impor o gate sem depender de instrução; falha fechada aceita pelo responsável, com recuperação documentada. Concretiza D-046.
+
+## D-048 — 2026-12-09 — Modos de operação
+Engenharia (`claude`) e Laboratório (`claude --agent g5n-director`); Agent Teams desativado por padrão; subagentes como consulta. `AGENT_SPEC.md` §1. Concretiza D-040. (08.1)
+
+## D-049 — 2026-12-09 — Filosofia e fronteiras dos consultores
+Agente raciocina; skill = procedimento; script = determinismo; knowledge = persistência; teste = verificação. Fronteiras: escritor único de knowledge pelo research-specialist (hipótese arquitetural, avaliar gargalo); specialist consulta, research pesquisa; tone produz, audio mede; consultor não delega. §2. **Por quê:** evitar duplicação de responsabilidades (D-016). (08.2)
+
+## D-050 — 2026-12-09 — Equipe e ordem de implementação
+Geração 1: director, specialist, research-specialist, tone-engineer; geração 2: audio-engineer; firmware/hardware/software/technical-reviewer só sob necessidade comprovada. Um agente por vez, cada um aprovado. §3, §14. (08.3)
+
+## D-051 — 2026-12-09 — Padrão de arquivo de agente
+`.claude/agents/<nome>.md`, ≤80 linhas, `tools` sempre explícito; não usar `skills`, `memory`, `mcpServers`, `hooks`; campos [D] a validar em 2.1.340 antes de depender (spike §9). §4. Concretiza D-027. (08.4)
+
+## D-052 — 2026-12-09 — Perfis de permissão
+READER, RESEARCHER, PRODUCER, ORCHESTRATOR traduzidos para `tools`/`disallowedTools`/`permissions`; só o diretor delega (`Agent(tipo)` sob `--agent`); `bypassPermissions` proibido, verificado por teste estático; `permissions.disableBypassPermissionsMode: "disable"` é documentado oficialmente, não ativado, eficácia a avaliar no spike; restrição textual não é isolamento. §5. Concretiza D-029/D-034. **Por quê:** privilégio mínimo. (08.5)
+
+## D-053 — 2026-12-09 — Skills candidatas e contexto
+17 skills candidatas com dono e dependências (K/S/V), criação na etapa 09. Memória nativa desabilitada; contexto novo por tarefa; `omitClaudeMd` só candidato (manter `false` até medir); núcleo de segurança de ≤5 linhas em todo agente. §6, §7. Concretiza D-039. (08.6)
+
+## D-054 — 2026-12-09 — Contrato de delegação
+Campos: `task_id, objective, scope, skill, inputs, refs, acceptance, limits, output_format`; `refs` são ponteiros, sem histórico integral; complementação `gap`→GAP/REASON/ACTION/ACCEPTANCE/NEXT. Esquema definitivo adiado. §8. Concretiza D-022/D-023. (08.7)
+
+## D-055 — 2026-12-09 — Comunicação e `--json-schema`
+JSON como fonte única, tags por script; `--json-schema` documentado como só modo `-p`: candidato a testes não interativos, não ao modo laboratório. `jsonschema` (D-036) continua não instalado. §8. Concretiza D-030. (08.8)
+
+## D-056 — 2026-12-09 — Avaliação dos consultores
+Camadas T0 estática, T1 contrato, T2 IA seletiva (aprovação prévia), T3 regressão; nove categorias; segurança/permissões exigem N/N; economia sem perda de qualidade. §10. Concretiza D-018/D-031. (08.9)
+
+## D-057 — 2026-12-09 — Independência de plugins
+Laboratório funciona sem Caveman e Ponytail; comparação futura em quatro braços (nenhum, só Caveman, só Ponytail, ambos), sem alterar plugins agora. §11. (08.10)
+
+## D-058 — 2026-12-09 — Recuperação da v1
+Material da v1 classificado em Reutilizar/Refatorar/Fundir/Descartar por compatibilidade, evidências, responsabilidades, contexto e regressão; nunca substitui decisões da v2 automaticamente. Nada localizado até agora. §12. Concretiza D-001. (08.11)
