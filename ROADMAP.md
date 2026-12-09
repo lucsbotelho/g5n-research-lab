@@ -7,8 +7,8 @@ Status: ✅ concluída · 🔄 em execução · ⬜ pendente. Cada etapa exige a
 | 01 | Criação do repositório | ✅ |
 | 02 | Preparação do ambiente local | ✅ |
 | 03 | Governança e memória persistente | ✅ |
-| 04 | Definição da missão do laboratório | ✅ (local, sem push) |
-| 05 | Planejamento funcional | ⬜ |
+| 04 | Definição da missão do laboratório | ✅ |
+| 05 | Planejamento funcional | ✅ (local, sem push) |
 | 06 | Arquitetura técnica | ⬜ |
 | 07 | Estratégia de economia de tokens | ⬜ |
 | 08 | Construção dos agentes | ⬜ |
@@ -19,7 +19,9 @@ Status: ✅ concluída · 🔄 em execução · ⬜ pendente. Cada etapa exige a
 
 Material da v1 poderá ser recuperado e incorporado depois, mediante avaliação.
 
-## Escopo adicional (D-013, D-014)
+## Escopo adicional (D-013, D-014, D-021, D-023)
+- **06:** contrato técnico das tags (D-023) e viabilidade do roteamento de modelos (D-021).
+- **07:** viabilidade do roteamento de modelos (D-021).
 - **06:** arquitetura modular e estratégia de testes.
 - **07:** carregamento progressivo, reutilização de contexto e prevenção de raciocínio redundante.
 - **09:** implementação e validação individual das skills.

@@ -43,3 +43,33 @@ Agentes para raciocínio e decisão; skills modulares em pastas próprias (mecan
 
 ## D-014 — 2026-12-09 — Eficiência operacional e regressão
 Sem releituras, pesquisas ou raciocínio redundantes; critérios objetivos de encerramento; testes junto das funcionalidades; regressão antes de aprovar alterações funcionais; resultados, falhas e limitações registrados. Detalhe em `MISSION.md`. **Por quê:** qualidade e custo previsíveis. (04.9)
+
+## D-015 — 2026-12-09 — Domínios de competência
+Oito domínios, listados em `FUNCTIONAL_SPEC.md` §1; não equivalem a agentes individuais. **Por quê:** separar competência de implementação. (05.1)
+
+## D-016 — 2026-12-09 — Especialização híbrida
+Núcleo reduzido permanente + especialistas sob demanda; sem duplicar responsabilidades. **Por quê:** cobertura com custo baixo (D-005). (05.2)
+
+## D-017 — 2026-12-09 — Execução adaptativa N1/N2/N3
+Simples, especializado, investigativo; usar o menor nível suficiente para os critérios de aceitação. **Por quê:** proporcionalidade de custo. (05.3)
+
+## D-018 — 2026-12-09 — Validação automatizada prioritária
+Scripts, testes determinísticos e regressão primeiro; revisão independente só se justificada por risco, complexidade ou incerteza. Complementa D-014. **Por quê:** validação barata e reproduzível. (05.4)
+
+## D-019 — 2026-12-09 — Memória compartilhada e modular
+Base versionada por domínio, recuperação seletiva, fontes, evidências e histórico experimental; consultar antes de repetir pesquisa; preservar resultados negativos; separar hipótese de fato (classes em D-010). **Por quê:** não repetir trabalho nem perder aprendizado. Estrutura concreta: etapa 10. (05.5)
+
+## D-020 — 2026-12-09 — Evolução controlada das skills
+Melhoria com evidências, justificativa, implementação isolada, comparação com a versão anterior e regressão; incorporação definitiva com aprovação humana. **Por quê:** evitar degradação silenciosa. (05.6)
+
+## D-021 — 2026-12-09 — Roteamento adaptativo
+Scripts (determinístico), Haiku (simples), Sonnet (engenharia), Opus (alta complexidade/impasses); escalonamento com justificativa objetiva. Viabilidade técnica avaliada nas etapas 06 e 07. **Por quê:** modelo mais barato suficiente. (05.7)
+
+## D-022 — 2026-12-09 — Comunicação seletiva
+Só contexto indispensável, resultados, evidências, referências, limitações e próximas ações; sem históricos integrais, releituras ou discussões circulares. **Por quê:** D-005. (05.8)
+
+## D-023 — 2026-12-09 — Comunicação por tags
+Saídas executivas por tags, derivadas do mesmo resultado estruturado interno; vocabulário e protocolo de complementação (`[GAP]`…`[NEXT]`) em `FUNCTIONAL_SPEC.md` §8, ambos preliminares. Complementar só com lacuna que comprometa o resultado. Contrato definitivo: etapa 06. **Por quê:** legibilidade e rastreabilidade a baixo custo. (05.9)
+
+## D-024 — 2026-12-09 — Desenvolvimento incremental integrado
+Conhecimento mínimo confiável → aplicação prática → validação → expansão por necessidade concreta; sem base enciclopédica prévia. Alinha-se a D-008. **Por quê:** validar utilidade antes de investir em volume. (05.10)
