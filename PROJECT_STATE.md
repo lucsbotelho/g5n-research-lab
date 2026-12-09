@@ -1,21 +1,21 @@
 # Estado do Projeto
 
 **Atualizado:** 2026-12-09
-**Etapa atual:** nenhuma em execução (06 concluída localmente, commitada, sem push)
-**Próxima etapa:** 07 — Estratégia de economia de tokens (requer aprovação humana para iniciar)
+**Etapa atual:** nenhuma em execução (07 aprovada e commitada localmente; sem push)
+**Próxima etapa:** 08 — Construção dos agentes (requer aprovação humana)
 
-**Sincronização (evidência Git, após `git fetch`):** `HEAD` = `origin/main` = `23e5654` (etapas 01–05 publicadas). O commit da etapa 06 é local e não foi publicado (verificar com `git rev-list --left-right --count origin/main...HEAD`).
+**Sincronização:** não verificada (sem `git fetch`). Estado local: `python scripts/session_init.py`.
 
 ## Feito
-- 01–03: repositório, ambiente, governança (`CLAUDE.md`, `docs/governance/`).
-- 04: `MISSION.md`; D-006 a D-014.
-- 05: `FUNCTIONAL_SPEC.md`; D-015 a D-024.
-- 06: `ARCHITECTURE.md` (estrutura prevista, contrato preliminar, testes, status dos mecanismos, plano de pendências); D-025 a D-036 (inclui `.gitattributes` e `jsonschema`); prompt `docs/prompts/06-arquitetura-tecnica.md`.
+- 01–06: repositório, ambiente, governança, missão, planejamento funcional, arquitetura (D-001 a D-036).
+- 07: `EFFICIENCY.md`; D-037 a D-047; `scripts/session_init.py`, `scripts/git_gate.py`; 19 testes em `tests/unit/` (stdlib); prompt `docs/prompts/07-eficiencia-operacional.md`. Hooks **ativos** em `.claude/settings.json` (SessionStart fail-open; Git Gate `onFailure:"block"`), validados em sessão real, incl. diálogo interativo.
+  - Aprovação humana da 07 (2026-12-09), evidências: `SessionStart` funcional em nova sessão; `PreToolUse` e `SessionStart` registrados como hooks do projeto; configurações compartilhadas carregadas; estado operacional recuperado sem releitura de arquivos pelo agente.
 
 ## Pendências
-- Aprovar push da etapa 06 e iniciar a 07.
-- Etapa 08: instalar `jsonschema` em venv, versão fixada (D-036).
-- Mecanismos [D] não testados: ver `ARCHITECTURE.md` §12. Plano por etapa: §13.
+- Push pendente (06–07 podem estar sem push); requer aprovação.
+- Humano: proteção da `main` no GitHub; `g5n.expectedEmail` em novos clones (`EFFICIENCY.md` §10).
+- Etapa 08: validar `maxTurns`/`effort`/`model` por subagente; instalar `jsonschema` em venv (D-036); avaliar a influência dos plugins externos caveman e ponytail (hooks de sessão/prompt) nos testes dos consultores.
+- Projetados, não implementados: caches (§2, §6), telemetria (§8), git hooks locais.
 
 ## Decisões abertas
 Nenhuma.

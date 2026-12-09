@@ -28,6 +28,8 @@ Projeto público e independente de pesquisa sobre a pedaleira Zoom G5n. Reposit�
 - `FUNCTIONAL_SPEC.md` — planejamento funcional (sob demanda; ler só a seção pertinente).
 - `ARCHITECTURE.md` — arquitetura técnica (sob demanda; ler só a seção pertinente).
 - `PROJECT_STATE.md` — estado e próxima etapa.
+- `EFFICIENCY.md` — eficiência operacional, gate Git, limites (sob demanda; ler só a seção pertinente).
+- `scripts/session_init.py` — estado Git + etapa em saída curta (`python scripts/session_init.py`); pode substituir a leitura manual da abertura.
 - `DECISIONS.md` — decisões aprovadas.
 - `docs/governance/` — princípios e gates (sob demanda).
 - `docs/prompts/` — prompts de implementação, um por etapa (sob demanda).

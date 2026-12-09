@@ -109,3 +109,36 @@ LF padrão para texto; CRLF só em `.bat`/`.cmd`; binários preservados. Verific
 
 ## D-036 — 2026-12-09 — Validação de contratos com `jsonschema`
 Biblioteca `jsonschema`, JSON Schema Draft 2020-12; sem validador próprio. Instalação adiada para a etapa 08, em ambiente virtual e versão fixada. `ARCHITECTURE.md` §7. Resolve a pendência de §7 e aplica D-033. **Por quê:** evitar manter validador próprio. (06.12)
+
+## D-037 — 2026-12-09 — Inicialização mínima automatizada
+`scripts/session_init.py`: estado Git real + `PROJECT_STATE.md`, sem IA e sem rede; sincronização remota nunca afirmada sem `fetch`. Hook `SessionStart` ativado (D-047). `EFFICIENCY.md` §1. **Por quê:** evitar reconstrução manual do contexto. (07.1)
+
+## D-038 — 2026-12-09 — Prevenção de releituras
+Cache por tarefa (hash + versão + resultado recuperável); hash inalterado não implica conteúdo no contexto. Projetado, não implementado. §2. (07.2)
+
+## D-039 — 2026-12-09 — Carregamento progressivo N0–N4
+Identidade → tarefa → skill → conhecimento → complementação justificada; sem pré-carregamento indiscriminado. §3. Concretiza D-005. (07.3)
+
+## D-040 — 2026-12-09 — Roteamento adaptativo
+N0 scripts, N1 Haiku, N2 Sonnet, N3 Opus; subagentes como consulta; Agent Teams desativado por padrão; escalonamento com justificativa verificável. §4. Concretiza D-021. (07.4)
+
+## D-041 — 2026-12-09 — Orçamento adaptativo experimental
+Esforço/turnos/correções/consultores por nível N1–N3; hipóteses do laboratório, não recomendação oficial; esforço só se suportado; sem reinício indefinido. `maxTurns`: campo documentado de frontmatter de subagente (validação prática na etapa 08); `--max-turns` só em modo `-p`. §5. Concretiza D-028. (07.5)
+
+## D-042 — 2026-12-09 — Reutilização de resultados
+Knowledge Cache, Result Cache e Prompt Cache nativo são distintos; invalidação por entradas, dependências, evidências, versões ou critérios. Não implementado. §6. (07.6)
+
+## D-043 — 2026-12-09 — Delegação condicionada
+Cache → script → skill → consultor → múltiplos consultores; avançar só se o anterior for insuficiente. §7. (07.7)
+
+## D-044 — 2026-12-09 — Monitoramento incremental
+Métricas conforme disponibilidade; tokens de entrada/saída/criação/leitura de cache separados; sem observabilidade externa; telemetria bruta fora do repositório. Não implementado. §8. (07.8)
+
+## D-045 — 2026-12-09 — Estados de encerramento
+DONE, PARTIAL, BLOCKED, FAILED, CACHED; encerrar ao cumprir critérios; validação técnica, auditiva e física distintas. §9. Concretiza D-014. (07.9)
+
+## D-046 — 2026-12-09 — Controle de Git em camadas
+Hook `PreToolUse` (`scripts/git_gate.py`, testado em lógica e em sessão real), git hooks locais [P], proteção da `main` (humano) [P]. Autorização = prompt nativo (o gate usa `ask`, nunca `allow`; sem arquivo de autorização, evitando autoautorização por agentes); identidade esperada em git config local; verifica autor e committer; commit inspeciona o índice, push inspeciona `@{upstream}..HEAD`; nega só identidade incompatível e dado sensível; hooks não são barreira absoluta. §10. Concretiza D-029/D-034. (07.10)
+
+## D-047 — 2026-12-09 — Ativação permanente dos hooks
+`.claude/settings.json` versionado com `SessionStart` (fail-open) e `PreToolUse` Git Gate com `onFailure:"block"` (fail-closed); caminhos por `${CLAUDE_PROJECT_DIR}`. Validação: 3 chamadas `-p` + teste interativo humano (Yes executa, No = "Did not run 1 call"). Recuperação e configuração de novo clone em `EFFICIENCY.md` §10. **Por quê:** impor o gate sem depender de instrução; falha fechada aceita pelo responsável, com recuperação documentada. Concretiza D-046.

@@ -10,7 +10,7 @@ Status: ✅ concluída · 🔄 em execução · ⬜ pendente. Cada etapa exige a
 | 04 | Definição da missão do laboratório | ✅ |
 | 05 | Planejamento funcional | ✅ |
 | 06 | Arquitetura técnica | ✅ (local, sem push) |
-| 07 | Estratégia de economia de tokens | ⬜ |
+| 07 | Engenharia de eficiência operacional | ✅ (local, sem commit) |
 | 08 | Construção dos agentes | ⬜ |
 | 09 | Construção das skills | ⬜ |
 | 10 | Base de conhecimento | ⬜ |
@@ -21,7 +21,7 @@ Material da v1 poderá ser recuperado e incorporado depois, mediante avaliação
 
 ## Escopo adicional (D-013, D-014, D-021, D-023)
 - **06:** concluída; ver `ARCHITECTURE.md` (estrutura, contrato preliminar, testes, plano de pendências §13).
-- **07:** viabilidade do roteamento de modelos (D-021); protótipo do gate de commit/push.
+- **07:** concluída (`EFFICIENCY.md`). Roteamento de modelos (D-021) e `maxTurns`: validação prática na etapa 08.
 - **08:** esquema JSON, renderizador de tags (D-030) e instalação de `jsonschema` em venv com versão fixada (D-036).
 - **07:** carregamento progressivo, reutilização de contexto e prevenção de raciocínio redundante.
 - **09:** implementação e validação individual das skills.
