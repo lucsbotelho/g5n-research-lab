@@ -23,6 +23,7 @@ Projeto público e independente de pesquisa sobre a pedaleira Zoom G5n. Reposit�
 - Idioma: português; termos técnicos em inglês quando apropriado.
 
 ## Mapa
+- `MISSION.md` — missão oficial.
 - `ROADMAP.md` — etapas.
 - `PROJECT_STATE.md` — estado e próxima etapa.
 - `DECISIONS.md` — decisões aprovadas.
