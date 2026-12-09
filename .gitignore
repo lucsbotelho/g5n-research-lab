@@ -1,0 +1,42 @@
+# Local / OS
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+*.swp
+.vscode/
+.idea/
+
+# Claude Code local
+.claude/settings.local.json
+.claude/*.local.*
+
+# Credentials
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.kdbx
+*.sqlite
+*.db
+*.pem
+*.key
+credentials*.json
+secrets*
+
+# Dependencies / build
+node_modules/
+__pycache__/
+.venv/
+venv/
+dist/
+build/
+
+# Scratch
+scratch/
+tmp/

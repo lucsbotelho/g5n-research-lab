@@ -1,0 +1,25 @@
+# Roadmap (preliminar)
+
+Status: ✅ concluída · 🔄 em execução · ⬜ pendente. Cada etapa exige aprovação humana para avançar.
+
+| # | Etapa | Status |
+|---|-------|--------|
+| 01 | Criação do repositório | ✅ |
+| 02 | Preparação do ambiente local | ✅ |
+| 03 | Governança e memória persistente | ✅ |
+| 04 | Definição da missão do laboratório | ⬜ |
+| 05 | Planejamento funcional | ⬜ |
+| 06 | Arquitetura técnica | ⬜ |
+| 07 | Estratégia de economia de tokens | ⬜ |
+| 08 | Construção dos agentes | ⬜ |
+| 09 | Construção das skills | ⬜ |
+| 10 | Base de conhecimento | ⬜ |
+| 11 | Orquestração | ⬜ |
+| 12 | Validação prática | ⬜ |
+
+Material da v1 poderá ser recuperado e incorporado depois, mediante avaliação.
+
+## Pendências herdadas da auditoria da etapa 03
+- **06 (Arquitetura técnica):** avaliar hook para impor o gate de commit/push; hoje é só instrução.
+- **07 (Economia de tokens):** avaliar mecanismo técnico para carregamento sob demanda; hoje é só instrução em `CLAUDE.md`.
+- **10 (Base de conhecimento):** reavaliar `*.db` e `*.sqlite` no `.gitignore` quando houver datasets.
