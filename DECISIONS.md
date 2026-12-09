@@ -73,3 +73,39 @@ Saídas executivas por tags, derivadas do mesmo resultado estruturado interno; v
 
 ## D-024 — 2026-12-09 — Desenvolvimento incremental integrado
 Conhecimento mínimo confiável → aplicação prática → validação → expansão por necessidade concreta; sem base enciclopédica prévia. Alinha-se a D-008. **Por quê:** validar utilidade antes de investir em volume. (05.10)
+
+## D-025 — 2026-12-09 — Arquitetura híbrida
+Claude Code como núcleo; mecanismos nativos primeiro; ferramenta própria só com necessidade comprovada. Detalhe em `ARCHITECTURE.md` §1. **Por quê:** menor manutenção e dívida. (06.1)
+
+## D-026 — 2026-12-09 — Skills modulares
+`.claude/skills/<nome>/SKILL.md`, meta ≤100 linhas, auxiliares opcionais, carregamento progressivo, sem pastas desnecessárias. §3. **Por quê:** economia (D-005). (06.2)
+
+## D-027 — 2026-12-09 — Agentes enxutos
+`.claude/agents/`, meta ≤80 linhas; procedimentos nas skills, determinismo nos scripts. §4. **Por quê:** agentes só raciocinam e decidem (D-013). (06.3)
+
+## D-028 — 2026-12-09 — Orçamento adaptativo
+Execução imediata de procedimentos conhecidos; sem reflexão redundante ou ciclos indefinidos; escalonar só com impedimento específico; encerrar nos critérios de aceitação. §5. **Por quê:** D-014. (06.4)
+
+## D-029 — 2026-12-09 — Controle híbrido
+Instruções orientam; mecanismos técnicos impõem regras críticas; distinguir o aplicável do só instrucional (matriz em §6). Nenhum controle implementado nesta etapa. **Por quê:** instrução sozinha não garante cumprimento. (06.5)
+
+## D-030 — 2026-12-09 — Contrato de comunicação
+JSON como fonte única, validado por JSON Schema; tags geradas por script determinístico, sem segunda chamada à IA. Campos preliminares em §7; esquema definitivo adiado. Concretiza D-023. **Por quê:** rastreabilidade e custo zero de renderização. (06.6)
+
+## D-031 — 2026-12-09 — Testes e regressão
+Unitários, contratuais, comportamentais, integração; seletivos no desenvolvimento, regressão integrada antes de releases; validação automatizada, auditiva e física distintas. §8. Concretiza D-014/D-018. (06.7)
+
+## D-032 — 2026-12-09 — Conhecimento indexado
+Markdown + dados estruturados, IDs, tags, índices gerados, fontes, evidências, classes D-010, versões, hashes e cache por tarefa; RAG só com necessidade comprovada. §9. Concretiza D-019. (06.8)
+
+## D-033 — 2026-12-09 — Tecnologias
+Python (stdlib), JSON/JSON Schema, Markdown, Pytest, NumPy/SciPy sob demanda, Git; dependências mínimas, versões fixas, portável. §10. (06.9)
+
+## D-034 — 2026-12-09 — Segurança
+Privilégio mínimo; autorização humana para destrutivo, dependências, skills definitivas, commit, push e intervenção física; previstos main protegida, releases, backups independentes e varredura de sensíveis (não implementados). §11. Complementa D-003/D-004. (06.10)
+
+## D-035 — 2026-12-09 — Finais de linha: `.gitattributes`
+LF padrão para texto; CRLF só em `.bat`/`.cmd`; binários preservados. Verificado com `git ls-files --eol` e `git check-attr`. `ARCHITECTURE.md` §6. **Por quê:** portabilidade Windows/Linux/cloud e fim dos avisos LF/CRLF. (06.11)
+
+## D-036 — 2026-12-09 — Validação de contratos com `jsonschema`
+Biblioteca `jsonschema`, JSON Schema Draft 2020-12; sem validador próprio. Instalação adiada para a etapa 08, em ambiente virtual e versão fixada. `ARCHITECTURE.md` §7. Resolve a pendência de §7 e aplica D-033. **Por quê:** evitar manter validador próprio. (06.12)

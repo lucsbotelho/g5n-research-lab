@@ -1,0 +1,19 @@
+# Texto: LF no repositório e no working tree
+* text=auto eol=lf
+
+# Windows batch: CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binários: sem normalização
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.wav binary
+*.flac binary
+*.mp3 binary
+*.ogg binary
+*.zip binary
+*.zdl binary

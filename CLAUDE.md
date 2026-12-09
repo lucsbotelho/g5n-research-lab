@@ -26,6 +26,7 @@ Projeto público e independente de pesquisa sobre a pedaleira Zoom G5n. Reposit�
 - `MISSION.md` — missão oficial.
 - `ROADMAP.md` — etapas.
 - `FUNCTIONAL_SPEC.md` — planejamento funcional (sob demanda; ler só a seção pertinente).
+- `ARCHITECTURE.md` — arquitetura técnica (sob demanda; ler só a seção pertinente).
 - `PROJECT_STATE.md` — estado e próxima etapa.
 - `DECISIONS.md` — decisões aprovadas.
 - `docs/governance/` — princípios e gates (sob demanda).
