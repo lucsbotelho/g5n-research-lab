@@ -175,3 +175,28 @@ Laboratório funciona sem Caveman e Ponytail; comparação futura em quatro bra�
 
 ## D-058 — 2026-12-09 — Recuperação da v1
 Material da v1 classificado em Reutilizar/Refatorar/Fundir/Descartar por compatibilidade, evidências, responsabilidades, contexto e regressão; nunca substitui decisões da v2 automaticamente. Nada localizado até agora. §12. Concretiza D-001. (08.11)
+
+## D-059 — 2026-12-09 — Integração da recuperação da v1
+Recuperação concluída. **Aprovada pelo humano com ajuste:** proibida a importação indiscriminada; permitido o reaproveitamento seletivo de código, dados e testes após auditoria, validação, adaptação e revisão de licença. Competências, contratos e casos de regressão são a via preferencial. Distribuição pelas etapas 08–12 em `RECOVERY_PLAN.md`, sem roadmap paralelo. Resultados históricos são referência, não prova. Concretiza D-058. (08.12)
+
+## D-060 — 2026-12-09 — QA independente e curadoria como capacidades explícitas
+QA de aceitação independente (revisor distinto do produtor) e curadoria científica (fonte, classe, lacunas, divergências) passam a ser capacidades explícitas; parametrização manual integra o fluxo do Tone Engineer. Papéis específicos adiados (D-050): entram como skills/critérios e, se comprovada necessidade, como `g5n-technical-reviewer`. Context Mode não adotado nem obrigatório; EXP-0003 preservado como evidência histórica. `AGENT_SPEC.md` §12.
+
+## D-061 — 2026-12-09 — Separação público/privado
+Material da v1 é privado por padrão. Público só após revisão de licença, procedência e privacidade. PDFs/arquivos de terceiros, arquivo web, sessões do Claude Code, patches e backups permanecem locais. Sem caminhos pessoais absolutos no repositório. `RECOVERY_PLAN.md` §4.
+
+## D-062 — 2026-12-09 — Licença pendente
+Nenhum material com licença pendente é publicado; a licença do projeto continua indefinida e deve ser decidida pelo proprietário antes do gate de publicação (etapa 11).
+
+## D-063 — 2026-12-09 — Prioridade: possível regressão do Git Gate
+A próxima atividade é investigar a possível regressão do Git Gate (`scripts/git_gate.py`, hook `PreToolUse`) antes de avançar a 08. Diagnóstico sem alterar hooks até aprovação. **Sintoma (caracterizado):** o commit ae965a8 foi feito pelo Claude sem o diálogo de confirmação esperado; os 19 testes unitários passaram depois, o que não comprova a integração com o host. Investigação e plano de teste: `EFFICIENCY.md` §13.
+
+**Aprovação humana (2026-12-09):** D-059 a D-063 aprovadas, com os ajustes acima em D-059 e D-060.
+
+## D-064 — 2026-12-09 — Correção do reconhecimento do Git Gate
+Causa raiz do incidente ae965a8 permanece indeterminada; investigação histórica encerrada sem novas evidências. Corrigidas as falhas reproduzíveis E6/E7 em `scripts/git_gate.py`: reconhecimento de `git.exe`/caminho/aspas/opções globais/aliases/`sh -c`; corpos de heredoc/here-string não são comandos (exceto se alimentam interpretador); `push` sem commits a enviar não é `deny`; upstream ilegível ⇒ `ask`. Confirmação humana, identidade e varredura de sensíveis inalteradas. O hook não é fronteira absoluta. Camada nativa `permissions.ask` avaliada, **não aplicada** (pendente de aprovação e do teste de integração). `EFFICIENCY.md` §13. Concretiza D-046.
+
+**Aprovação humana (2026-12-09):** D-064 aprovada, após validação de integração em repositório descartável (`EFFICIENCY.md` §13).
+
+## D-065 — 2026-12-09 — Encerramento da correção do Git Gate
+Validação humana em sandbox (modos `default` e `auto`, identidade, fail-closed) concluída. Decisões: manter os limites residuais documentados; **não adotar** `bypassPermissions`; não ampliar a investigação histórica de ae965a8; **adiar** `permissions.ask` complementar (reavaliar com aprovação); preservar a sandbox temporariamente como evidência. Próxima atividade: spike de `AGENT_SPEC.md` §9. Concretiza D-063/D-064.

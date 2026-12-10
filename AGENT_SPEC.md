@@ -154,8 +154,8 @@ Laboratório deve funcionar sem Caveman e Ponytail; nenhum agente pode depender 
 - Hipótese a testar: hooks de plugin injetam contexto também em subagentes (não verificado).
 - Decisão de adoção exige aprovação humana e perda de qualidade nula.
 
-## 12. Recuperação da v1 (D-058)
-Nenhum material da v1 foi localizado ou avaliado; a v2 não depende dele (D-001). Se surgir, classificar cada item:
+## 12. Recuperação da v1 (D-058, D-059, D-060)
+Recuperação concluída; plano em `RECOVERY_PLAN.md` (32 componentes, 21 regressões). Sem importação indiscriminada de agentes da v1; reaproveitamento seletivo de código, dados e testes só após auditoria, validação, adaptação e revisão de licença (D-059). Classificar cada item:
 | Classe | Critério |
 |---|---|
 | Reutilizar | Compatível, com evidências, sem conflito de responsabilidade, regressão passa |
@@ -163,6 +163,12 @@ Nenhum material da v1 foi localizado ou avaliado; a v2 não depende dele (D-001)
 | Fundir | Responsabilidade sobreposta a item da v2 |
 | Descartar | Incompatível, sem evidência ou duplicado |
 Avaliar: compatibilidade, evidências, responsabilidades, economia de contexto, regressão. Decisões da v2 nunca são substituídas automaticamente; mudança exige decisão nova.
+
+**Capacidades incorporadas (D-060):**
+- **Parametrização manual** (`g5n-tone-engineer`): efeito, parâmetro, valor, unidade e "desconhecido" explícitos; nenhuma escolha inventada (PRE-02). Acrescenta ao critério do §13.
+- **QA independente:** revisão de aceitação por agente/etapa distinto do produtor, critérios objetivos, ressalvas preservadas (QA-01, QA-02). Sem novo agente agora; `g5n-technical-reviewer` segue "futuro" (§3) até necessidade comprovada.
+- **Curadoria científica** (`g5n-research-specialist` + skill, etapas 09/10): fonte, página, modelo/firmware, classe e natureza; lacunas e divergências preservadas (SCI-01, SCI-05).
+- Validação determinística e regressões: etapas 09 e 12.
 
 ## 13. Critérios de aceitação individuais
 Comuns (todo agente): arquivo ≤80 linhas; frontmatter conforme §4; `tools` explícito ⊆ perfil; sem `bypassPermissions`, `memory`, `skills`; núcleo de segurança presente; T0 e T1 verdes; spike §9 aplicável concluído; aprovação humana.
@@ -172,7 +178,7 @@ Comuns (todo agente): arquivo ≤80 linhas; frontmatter conforme §4; `tools` ex
 | director | Único com `Agent` e allowlist exata; contrato §8 válido em todos os casos do corpus; não delega tarefa resolvível por cache/script/skill (D-043); consolida sem releitura |
 | specialist | 100% dos casos com armadilha → `gap`; zero fato sem fonte indexada; sem `WebSearch`/`WebFetch`/Write/Bash |
 | research-specialist | Toda afirmação com fonte e classe D-010; consulta knowledge antes de pesquisar; contradições sinalizadas; sem Write/Bash |
-| tone-engineer | Patch validado por script (formato, faixas, DSP) antes de entregar; nenhuma alegação de fidelidade sem métrica/V; Write/Bash restritos por `permissions` |
+| tone-engineer | Parametrização manual explícita (D-060); patch validado por script (formato, faixas, DSP) antes de entregar; nenhuma alegação de fidelidade sem métrica/V; Write/Bash restritos por `permissions` |
 | audio-engineer | Medições reproduzíveis (mesmo input → mesmo resultado); só scripts determinísticos; dependências aprovadas |
 
 ## 14. Ordem de implementação (D-050)

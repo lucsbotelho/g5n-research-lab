@@ -17,7 +17,9 @@ Status: ✅ concluída · 🔄 em execução · ⬜ pendente. Cada etapa exige a
 | 11 | Orquestração | ⬜ |
 | 12 | Validação prática | ⬜ |
 
-Material da v1 poderá ser recuperado e incorporado depois, mediante avaliação.
+Recuperação da v1 **concluída** (D-059); reaproveitamento distribuído pelas etapas 08–12 em `RECOVERY_PLAN.md`, sem roadmap paralelo.
+
+Git Gate: regressão investigada, corrigida e validada (D-063–D-065). **Próxima atividade:** spike de validação técnica dos agentes (`AGENT_SPEC.md` §9).
 
 ## Escopo adicional (D-013, D-014, D-021, D-023)
 - **06:** concluída; ver `ARCHITECTURE.md` (estrutura, contrato preliminar, testes, plano de pendências §13).
@@ -26,6 +28,13 @@ Material da v1 poderá ser recuperado e incorporado depois, mediante avaliação
 - **07:** carregamento progressivo, reutilização de contexto e prevenção de raciocínio redundante.
 - **09:** implementação e validação individual das skills.
 - **12:** suíte integrada de regressão.
+
+## Reaproveitamento da v1 (D-059–D-063; detalhes em `RECOVERY_PLAN.md`)
+- **08:** parametrização manual no Tone Engineer; QA independente e curadoria como capacidades (D-060).
+- **09:** ferramentas determinísticas refatoradas (validador de presets, DSP, catálogo/PDF, integridade); casos DSP/PAR/PRE/AUD.
+- **10:** procedência e esquema de conhecimento; casos SCI/KNOW.
+- **11:** fluxo produtor → QA independente; gate de publicação (licença pendente, D-062).
+- **12:** suíte com os 21 casos históricos como fixtures.
 
 ## Pendências herdadas (plano de resolução: `ARCHITECTURE.md` §13)
 - **06 (Arquitetura técnica):** avaliar hook para impor o gate de commit/push; hoje é só instrução.

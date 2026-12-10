@@ -146,6 +146,59 @@ class Gate(unittest.TestCase):
         self.assertEqual(json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"], "ask")
 
 
+class GateReconhecimento(unittest.TestCase):
+    """Regressões E6 (formas não reconhecidas) e E7 (falsos positivos), EFFICIENCY.md §13."""
+
+    def setUp(self):
+        self._t = tempfile.TemporaryDirectory()
+        self.addCleanup(self._t.cleanup)
+        self.repo = novo_repo(self._t.name)
+
+    def test_formas_de_invocacao_pedem_confirmacao(self):
+        sh(self.repo, "config", "alias.ci", "commit")
+        sh(self.repo, "config", "alias.envia", "!git push origin HEAD")
+        for c in ("git.exe commit -m x", "/usr/bin/git commit -m x", "GIT commit -m x",
+                  "& 'C:\\Program Files\\Git\\cmd\\git.exe' commit -m x",
+                  '& "C:\\Program Files\\Git\\cmd\\git.exe" push',
+                  'git -C "C:/a b/repo" commit -m x', "git -C 'a b' push",
+                  "git --no-pager commit -m x", "git --git-dir=x commit -m x", "git --git-dir x push",
+                  "bash -c 'git commit -m x'", 'sh -c "git push"', "cmd /c git commit -m x",
+                  "env FOO=1 git commit -m x", "(git commit -m x)", "git ci -m x", "git envia"):
+            self.assertEqual(gate(self.repo, c), "ask", c)
+
+    def test_nao_commit_push_continua_permitido(self):
+        sh(self.repo, "config", "alias.st", "status")
+        for c in ("legit push", "mygit commit", "echo hello", "git.exe status", "git -C 'a b' log", "git st",
+                  "git config alias.x commit", "git log --oneline"):
+            self.assertEqual(gate(self.repo, c), "allow", c)
+
+    def test_corpo_de_heredoc_nao_e_comando(self):
+        txt = "git commit -m y\ngit push\ng5n.expectedEmail\n"
+        for c in (f"cat > f <<'EOF'\n{txt}EOF", f"python - <<EOF\n{txt}EOF", f"cat <<-\"X\"\n{txt}X\nls",
+                  f"Set-Content f @'\n{txt}'@", f'Set-Content f @"\n{txt}"@'):
+            self.assertEqual(gate(self.repo, c, tool="PowerShell" if "@" in c else "Bash"), "allow", c)
+
+    def test_heredoc_na_mensagem_do_commit_nao_nega(self):
+        c = "git commit -m \"$(cat <<'EOF'\najusta g5n.expectedEmail\nEOF\n)\""
+        self.assertEqual(gate(self.repo, c), "ask")
+
+    def test_heredoc_nao_esconde_comando_real(self):
+        for c in ("bash <<'EOF'\ngit commit -m x\nEOF", "cat <<EOF\nx\nEOF\ngit commit -m x",
+                  "echo 1 << 3; git commit -m x", "cat <<< x; git push", "iex @'\ngit push\n'@"):
+            self.assertEqual(gate(self.repo, c, tool="PowerShell" if "@" in c else "Bash"), "ask", c)
+
+    def test_push_sem_commits_a_enviar_nao_nega(self):
+        Gate._com_upstream(self)
+        self.assertEqual(gate(self.repo, "git push"), "ask")
+        d, why = git_gate.decidir({"tool_name": "Bash", "tool_input": {"command": "git push"}, "cwd": str(self.repo)})
+        self.assertNotIn("difere", why)
+
+    def test_push_com_upstream_ilegivel_pede_confirmacao(self):
+        Gate._com_upstream(self)
+        sh(self.repo, "update-ref", "-d", "refs/remotes/origin/main")
+        self.assertEqual(gate(self.repo, "git push"), "ask")
+
+
 class Init(unittest.TestCase):
     def setUp(self):
         self._t = tempfile.TemporaryDirectory()

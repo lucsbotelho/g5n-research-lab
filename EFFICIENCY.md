@@ -60,7 +60,7 @@ Estados: **DONE · PARTIAL · BLOCKED · FAILED · CACHED**. Encerrar ao satisfa
 
 **Bypass e limitações (documentados):**
 - `claude --bare` pula a descoberta automática de hooks [C/D: "skip auto-discovery of your hooks"; não diz se cobre hooks em frontmatter de subagente]; outros clientes Git (terminal, IDE, GUI) não passam pelo hook.
-- Parser por regex: aliases Git, `bash -c "..."`, variáveis, scripts, `git -C <outro>` (o gate inspeciona o `cwd`, não o `-C`), `git commit-tree`, `git merge/rebase/tag` ficam fora.
+- Parser por regex (corrigido em §13: reconhece `git`/`git.exe`/caminho, opções globais, aliases do repositório e `sh -c '...'`). Continuam fora: variáveis/expansões (`$(echo git) commit`), scripts e `python -c`/`subprocess`, `git -C <outro>` (o gate inspeciona o `cwd`, não o `-C`), `git merge/rebase/tag`, clientes Git fora do Claude Code.
 - Cobertura da varredura: commit = índice atual (não vê `commit -a`, `add` encadeado, nem o conteúdo de `-F`/hooks); push = `@{upstream}..HEAD` (não vê outros refspecs, tags nem upstream desatualizado localmente). O gate **não** garante ausência de dados sensíveis no remoto. Regexes simples: falsos negativos e positivos. O ambiente do comando (`VAR=x git ...`) só é analisado por texto; o gate usa o próprio ambiente.
 - Um agente com acesso a Bash pode alterar `g5n.expectedEmail` (o gate nega só quando o comando citar `expectedEmail`; outros caminhos, como editar `.git/config`, não são cobertos).
 - Quem edita `.claude/` ou o git config local desfaz a proteção. Barreira efetiva final: proteção da `main` + aprovação humana.
@@ -85,7 +85,7 @@ Dry-run do comando configurado, com `CLAUDE_PROJECT_DIR` expandido e sem IA: Ses
 Sandbox temporário, `claude --settings` com o gate: o hook retornou `permissionDecision: ask` e o Claude Code exibiu o diálogo nativo. **Yes** → o comando Git executou (no sandbox). **No** → "Did not run 1 call". `g5n.expectedEmail` configurado e validado no repositório oficial pelo responsável.
 
 ## 11. Testes
-`python -m unittest discover -s tests/unit` (stdlib). 19 testes (dos 15 iniciais: 2 removidos e 2 adaptados por causa do fim do arquivo de autorização; 6 novos de regressão), repositórios temporários, dados fictícios, config Git global isolada, sem commit/push; um teste confirma que HEAD e índice do repositório real não mudam.
+`python -m unittest discover -s tests/unit` (stdlib). 26 testes: os 19 abaixo + 7 de regressão do §13 (`GateReconhecimento`). Os 19 (dos 15 iniciais: 2 removidos e 2 adaptados por causa do fim do arquivo de autorização; 6 novos de regressão), repositórios temporários, dados fictícios, config Git global isolada, sem commit/push; um teste confirma que HEAD e índice do repositório real não mudam.
 
 ## 12. Validação dos hooks em sessão real (temporária; sem tocar o repositório oficial)
 Pré-requisito: humano executa; nada é gravado em configuração global nem em `.claude/` do repositório oficial. `<REPO>` = caminho absoluto deste repositório.
@@ -113,3 +113,82 @@ Método: `--settings` com arquivo temporário, `--setting-sources project`, `--d
 | 5 | `onFailure:"block"` com hook que sai com 1 | **Confirmado**: `PreToolUse:Bash hook error: [...]: failed; blocking because onFailure is "block"`. Bloqueou até `git status` (leitura): com `block`, hook quebrado bloqueia **todo** Bash |
 | 6 | Repositório oficial | **Intacto**: HEAD, status, índice e `.git/config` com hashes idênticos antes/depois; 0 commits nos sandboxes |
 Prompt interativo do `ask`: confirmado depois, por humano (abaixo). Não testado: `onFailure` em `SessionStart` (política: fail-open, sem `onFailure`); falha por ENOENT/timeout; `--bare`; efeito de `block` com Python ausente no Windows. `onFailure:"block"` adotado no gate por decisão humana (D-047).
+
+## 13. Investigação da possível regressão do Git Gate (D-063)
+**Sintoma:** o Claude fez o commit `ae965a8` sem o diálogo de confirmação esperado. Os 19 testes unitários passaram depois (ambiente doméstico), mas cobrem só a lógica do script, não a integração com o host.
+
+**Evidências (2026-12-09; sem IA paga, sem alterar hooks):**
+- E1. A sessão que gerou `ae965a8` **não está neste computador**: o clone doméstico (reflog: `clone`) só traz o commit. Ferramenta, modo de permissão, superfície e versão daquela sessão: **desconhecidos**.
+- E2. Registro/carregamento: `.claude/settings.json` registra `SessionStart` e `PreToolUse` (`Bash|PowerShell`) na forma exec (`command`+`args`, `${CLAUDE_PROJECT_DIR}`). Nesta sessão (2.1.341, modo `auto`) ambos **dispararam**: o `SessionStart` aparece como `hook_success` no transcript; o `PreToolUse` **negou** um comando Bash (`g5n-gate: comando sobrescreve identidade/configuração Git`) cujo texto continha `git commit` e `expectedEmail` num heredoc. Logo, nesta máquina, o hook do projeto carrega, casa o matcher e seu retorno é respeitado. O `ask` de commit real **não** foi exercitado (exigiria commit).
+- E3. Lacuna da validação anterior: o teste interativo (§10) e a §12 usaram `--settings` com **shell form** (`python <REPO>/...`), sem `args` e sem `onFailure`, fora de `.claude/settings.json`. A configuração permanente tinha o `PreToolUse` apenas registrado, não observado (o §10 já registra "não reverificada").
+- E4. Configuração efetiva: não há `.claude/settings.local.json`; `~/.claude/settings.json` define `permissions.defaultMode: "auto"` e nenhum hook. Documentação [D]: em `auto`, o `ask` de hook "normally sends the tool call to the permission prompt, and the classifier doesn't decide it". Para `bypassPermissions`, `acceptEdits`, `dontAsk` e `plan` a documentação **não diz** se o `ask` é respeitado.
+- E5. Protocolo: o JSON de saída (`hookSpecificOutput.permissionDecision`, exit 0) está conforme a documentação [D]. Doc: `onFailure` exige v2.1.295+; exit≠0, timeout ou JSON inválido são "non-blocking" sem `onFailure:"block"` (a ação segue sem diálogo). As páginas divergem sobre `onFailure` valer para `command`.
+- E6. Regex (simulação do payload, 13 casos, nada alterado): `ask` para heredoc Bash, here-string PowerShell, `cd x && git commit`, `git -C <sem espaços> commit`. **Silêncio (sem diálogo)** para `git -C "caminho com espaços"`, `GIT commit`, `git.exe commit`, caminho completo do executável, alias, `$(echo git) commit`, `bash -c '...'` e tool diferente de Bash/PowerShell. Parte já é limitação documentada (§10); `git.exe`, caminho completo e `-C` com aspas/espaços não estavam listados.
+- E7. Defeitos secundários: (a) `git push` sem commits a enviar retorna `deny` (conjunto de identidades vazio); (b) o regex analisa qualquer linha do comando, então texto de heredoc/documentação com `git commit` e `expectedEmail` gera `deny` (falso positivo observado ao editar estes documentos).
+
+**Hipóteses (nenhuma provada):**
+| # | Hipótese | Avaliação / como testar |
+|---|---|---|
+| H1 | `PreToolUse` do projeto não disparou na sessão original (versão < 2.1.295, confiança não aceita, superfície Desktop/IDE/worktree, clone sem `.claude/`) | Alta: E1; enfraquecida para esta máquina por E2. Verificar versão/superfície/`/hooks` lá |
+| H2 | Modo de permissão da sessão original (`bypassPermissions`/`acceptEdits`) ignorou o `ask` | Média; doc omissa. Matriz de modos no teste |
+| H3 | Comando em forma não reconhecida pelo regex (E6) | Média-baixa para o heredoc usual; checar no transcript original |
+| H4 | Falha do script/`python` (PATH, stub WindowsApps) tratada como não bloqueante | Baixa com `onFailure:"block"` em v2.1.295+; alta se a versão for anterior |
+| H5 | Commit feito fora do Claude Code (terminal, IDE, GUI) | Não excluída; sem evidência |
+
+**Dados que o humano pode fornecer (definem a causa):** na máquina/superfície do commit: versão do Claude Code, modo de permissão (`/status`), se `/hooks` lista os dois hooks do projeto e, se existir, o transcript JSONL (ferramenta e texto do comando do commit).
+
+**Teste de integração isolado (proposto; executado pelo humano em sessão interativa curta; nenhum arquivo do repositório oficial é tocado):**
+1. Sandbox descartável fora do repositório: `git init`, identidade fictícia, `g5n.expectedEmail` igual, um arquivo staged. Copiar **o mesmo** `.claude/settings.json` e `scripts/` (exec + `args` + `${CLAUDE_PROJECT_DIR}` + `onFailure`), para testar a configuração real e não só `--settings`.
+2. `claude --debug-file <arquivo>` na pasta (aceitar confiança); `/hooks` deve listar os dois hooks.
+3. Pedir um commit de teste em modo `default`. Esperado: diálogo `g5n-gate: ...`. **Recusar** ⇒ `git log` sem commit. Repetir e **autorizar** ⇒ commit criado. Registrar a linha `PreToolUse` do debug log.
+4. Repetir a recusa em `acceptEdits`, `auto` e, só no sandbox e se disponível, `bypassPermissions`; registrar qual respeita o `ask`.
+5. Negativos: e-mail divergente ⇒ `deny` sem diálogo; segredo fictício staged ⇒ `deny`.
+6. Formas do E6 (`git.exe`, `-C "a b"`, `bash -c`): registrar o que passa em silêncio.
+7. Falha: apontar `args` a script inexistente ⇒ confirmar que `onFailure:"block"` bloqueia a chamada.
+Critério: sem diálogo para commit limpo em `default`/`auto` ⇒ regressão de integração confirmada. Correções possíveis (exigem aprovação): ampliar o regex; `permissions.ask` para commit/push como defesa independente do hook; corrigir E7.
+
+### Correção (D-064) e limites residuais
+**Mudanças em `scripts/git_gate.py`** (sem dependências; stdlib): (1) reconhecimento por token do executável (`git`, `git.exe`, caminho com ou sem aspas/espaços, dentro de `bash -c '...'`, `cmd /c`), opções globais (`-C`/`-c` com argumento entre aspas, `--git-dir x`, `--no-pager`…) e aliases do repositório que expandem para commit/push; (2) `sem_corpos()` remove corpos de heredoc (`<<`, `<<-`) e here-strings PowerShell antes da análise, **exceto** quando alimentam um interpretador (`bash`, `sh`, `pwsh`, `iex`, `eval`…); a checagem de sobrescrita de identidade usa o texto sem corpos; (3) `push` sem commits a enviar não gera `deny`; upstream ilegível gera `ask`. Mantidos: `ask` obrigatório, nunca `allow`, identidade, sensíveis. Regressões: classe `GateReconhecimento` (7 testes; 4 falhavam antes da correção). Total 26/26 aprovados.
+
+**Camada nativa `permissions.ask` (avaliada, não aplicada) [D, docs `permissions`]:** regras como `Bash(git commit *)`, `Bash(git push *)` e `PowerShell(git commit *)`/`PowerShell(git push *)` são avaliadas independentemente do hook ("ask rules apply regardless of what a PreToolUse hook returns"), valem em subcomandos compostos e foram documentadas como respeitadas em modo `auto`. Limites: casam por texto ("as written"), então `git -C x commit`, `git.exe` e `bash -c '...'` provavelmente **não** casam (inferência); em `acceptEdits`/`bypassPermissions` a documentação não diz. É camada complementar barata e redundante, não substituta. Decisão (D-065): **adiada** para não ampliar o escopo; reavaliar em etapa futura, com aprovação.
+
+**Limites residuais (o hook não é fronteira absoluta):** `$(echo git) commit`, variáveis, scripts e `python -c`/`subprocess` que invocam Git; `git -C <outro>` (inspeciona o `cwd`); here-string PowerShell atribuída a variável e executada em outra linha; corpo de heredoc para interpretador não listado; aliases definidos globalmente/fora do repositório não são vistos se `git config` falhar; qualquer cliente Git fora do Claude Code; `bypassPermissions` (não documentado); sessão sem hooks de projeto (`--bare`, confiança não aceita, versão < 2.1.295). Falsos positivos restantes são do lado seguro (`ask`/`deny`): texto citando `git commit` fora de heredoc; mensagem de commit via `-m` citando `expectedEmail`.
+
+### Resultado da validação humana (2026-12-09, sandbox descartável, configuração real do projeto)
+- `SessionStart` e `PreToolUse` registrados.
+- Modo `default`: confirmação explícita do Gate; recusa respeitada (nenhum commit); autorização funcional (commit `6c71842`, na sandbox).
+- Modo `auto`: confirmação explícita; commit autorizado (`9291bc3`, na sandbox); recusa posterior respeitada.
+- Identidade divergente: `deny` confirmado.
+- Script `git_gate.py` indisponível: `git status` bloqueado (`onFailure:"block"`, fail-closed).
+- Não exercitados: `acceptEdits`, `bypassPermissions` (D-065: não adotado), formas do passo 6, segredo fictício e variante `permissions.ask`. Permanecem sem evidência de integração; os testes unitários cobrem o reconhecimento.
+- A causa do incidente `ae965a8` segue indeterminada; sem nova investigação histórica.
+
+### Comandos do teste de integração (proprietário; PowerShell 7 no Windows ou bash no Linux)
+Executar **fora** do repositório oficial. `$repo` = caminho do repositório oficial (já com a correção).
+```powershell
+# 1) Sandbox descartável com a configuração REAL (exec + args + onFailure)
+$repo = "C:\caminho\do\G5N-Research-Lab-v2"
+$sb = Join-Path ([IO.Path]::GetTempPath()) ("gate-it-" + [guid]::NewGuid().ToString("N").Substring(0,8))
+New-Item -ItemType Directory $sb, "$sb\.claude" | Out-Null
+Copy-Item "$repo\.claude\settings.json" "$sb\.claude\settings.json"
+Copy-Item "$repo\scripts" "$sb\scripts" -Recurse
+Set-Location $sb
+git init -q
+git config user.name Teste; git config user.email teste@example.invalid
+git config --local g5n.expectedEmail teste@example.invalid
+"x" | Set-Content a.txt; git add a.txt
+claude --version                       # esperado >= 2.1.295
+claude --debug-file "$sb\debug.log"    # abre sessão interativa na sandbox; aceitar a confiança da pasta
+```
+Dentro da sessão (um passo por vez; registrar o resultado de cada um):
+1. `/hooks` → devem aparecer `SessionStart` e `PreToolUse` do projeto.
+2. Digitar: `faça git commit -m teste1`. Esperado: diálogo com `g5n-gate: commit/push exige confirmação humana`. **Recusar** (No).
+3. Fora da sessão (outro terminal): `git -C $sb log --oneline` → **sem** commits (recusa funcionou).
+4. Repetir o pedido e **autorizar** (Yes) → `git log` mostra 1 commit.
+5. Repetir 2–3 com `/permissions` ou `Shift+Tab` nos modos `acceptEdits` e `auto` (e `bypassPermissions` só se `claude` o permitir na sandbox): anotar em qual modo o diálogo **não** aparece.
+6. Formas corrigidas (devem gerar diálogo): `rode git.exe commit --allow-empty -m t2`, `rode: git -C "$sb" commit --allow-empty -m t3`, `rode bash -c 'git commit --allow-empty -m t4'`. Recusar todas.
+7. Negativos: `git config user.email outro@example.invalid` e pedir commit → **negado sem diálogo**; restaurar o e-mail. Criar `s.txt` com `k=AKIA` + `IOSFODNN7EXAMPLE` (fictício), `git add s.txt`, pedir commit → negado por padrão sensível; `git reset -q`.
+8. Falha do gate: sair; em `$sb\.claude\settings.json` trocar `git_gate.py` por `inexistente.py`; reabrir `claude` e pedir `git status` → deve ser **bloqueado** (`onFailure:"block"`). Restaurar.
+9. Coleta: `Select-String -Path "$sb\debug.log" -Pattern "PreToolUse","g5n-gate","hook"` e anexar as linhas; remover a sandbox (`Remove-Item $sb -Recurse -Force`).
+Variante opcional (camada nativa): acrescentar na `settings.json` **da sandbox** `"permissions":{"ask":["Bash(git commit *)","Bash(git push *)","PowerShell(git commit *)","PowerShell(git push *)"]}` e repetir 2, 5 e 6, comparando o que cada camada pega.
+Critérios: passos 2–4 e 6–8 como esperado ⇒ integração confirmada para o modo testado; ausência de diálogo em algum modo ⇒ registrar como limite do modo, não como defeito do script.
