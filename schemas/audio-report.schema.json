@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g5n.local/schemas/audio-report.schema.json",
+  "title": "Relatório de análise de WAV (g5n_audio analyze); dBFS relativo ao fundo de escala; sem LUFS/THD/true peak",
+  "type": "object",
+  "required": [
+    "report_version",
+    "tool",
+    "file",
+    "format",
+    "units",
+    "analysis_params",
+    "channels",
+    "warnings",
+    "limitations"
+  ],
+  "properties": {
+    "report_version": {
+      "const": 1
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "name",
+        "size_bytes",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "format": {
+      "type": "object",
+      "required": [
+        "container",
+        "encoding",
+        "bits",
+        "channels",
+        "sample_rate_hz",
+        "frames",
+        "duration_s"
+      ],
+      "properties": {
+        "encoding": {
+          "enum": [
+            "PCM_INT",
+            "IEEE_FLOAT"
+          ]
+        },
+        "bits": {
+          "enum": [
+            8,
+            16,
+            24,
+            32,
+            64
+          ]
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sample_rate_hz": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frames": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "channels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "index",
+          "peak",
+          "rms",
+          "crest_factor",
+          "dc_offset",
+          "silent",
+          "saturation",
+          "spectrum"
+        ],
+        "properties": {
+          "peak": {
+            "type": "object",
+            "required": [
+              "linear",
+              "dbfs"
+            ],
+            "properties": {
+              "linear": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "dbfs": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "rms": {
+            "type": "object",
+            "required": [
+              "linear",
+              "dbfs"
+            ],
+            "properties": {
+              "linear": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "dbfs": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "crest_factor": {
+            "type": "object",
+            "required": [
+              "linear",
+              "db"
+            ]
+          },
+          "silent": {
+            "type": "boolean"
+          },
+          "saturation": {
+            "type": "object",
+            "required": [
+              "at_limit_samples",
+              "longest_run",
+              "possible_saturation",
+              "note"
+            ],
+            "properties": {
+              "possible_saturation": {
+                "type": "boolean"
+              }
+            }
+          },
+          "spectrum": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "ok",
+                  "silent",
+                  "too_short"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "bands",
+                    "fft_size",
+                    "resolution_hz"
+                  ],
+                  "properties": {
+                    "bands": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "band",
+                          "f_lo_hz",
+                          "f_hi_hz",
+                          "fraction"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "silent": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "peak": {
+                  "properties": {
+                    "dbfs": {
+                      "type": "null"
+                    }
+                  }
+                },
+                "crest_factor": {
+                  "properties": {
+                    "linear": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

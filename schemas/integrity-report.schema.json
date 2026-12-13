@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g5n.local/schemas/integrity-report.schema.json",
+  "title": "Relatório de integridade de fontes (g5n_integrity check)",
+  "type": "object",
+  "required": [
+    "report_version",
+    "tool",
+    "ok",
+    "counts",
+    "issues",
+    "summary",
+    "limitations"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "severity",
+          "code",
+          "where",
+          "message"
+        ],
+        "properties": {
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "counts": {
+            "properties": {
+              "error": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

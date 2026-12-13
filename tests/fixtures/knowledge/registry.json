@@ -1,0 +1,108 @@
+{
+  "registry_version": 1,
+  "sources": [
+    {
+      "id": "SRC-SYN-A",
+      "title": "manual fictício",
+      "kind": "original",
+      "license": "sintético (sem restrição)",
+      "distribution": "publico",
+      "provenance": {
+        "origin": "fixture sintética deste repositório"
+      }
+    },
+    {
+      "id": "SRC-SYN-B",
+      "title": "material promocional fictício",
+      "kind": "secondary",
+      "license": "sintético (sem restrição)",
+      "distribution": "publico",
+      "provenance": {
+        "origin": "fixture sintética deste repositório"
+      }
+    },
+    {
+      "id": "SRC-AUD-A",
+      "title": "seno 1 kHz sintético",
+      "kind": "measurement",
+      "file": "tests/fixtures/audio/sine_1k_a.wav",
+      "sha256": "3366f68f595b6b59f7a395466f45417120cfa034ecf805a51e01779533c8518e",
+      "license": "sintético (sem restrição)",
+      "distribution": "publico",
+      "provenance": {
+        "origin": "gerado por tests/contract/test_audio.py (synth_sine)"
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "REC-SYN-DSP-12",
+      "claim": "Alpha custa 12 DSP",
+      "class": "confirmado",
+      "scope": {
+        "model": "SYN-1",
+        "firmware": "1.0"
+      },
+      "sources": [
+        {
+          "ref": "SRC-SYN-A",
+          "kind": "original",
+          "locator": "p.7"
+        }
+      ],
+      "contradictions": [],
+      "gaps": [],
+      "status": "proposed"
+    },
+    {
+      "id": "REC-SYN-SLOTS-200",
+      "claim": "200 slots",
+      "class": "provável",
+      "scope": {
+        "model": "SYN-1",
+        "firmware": "1.0"
+      },
+      "sources": [
+        {
+          "ref": "SRC-SYN-A",
+          "kind": "original",
+          "locator": "p.3"
+        }
+      ],
+      "contradictions": [
+        {
+          "with": "REC-SYN-SLOTS-250",
+          "note": "fonte secundária diz 250"
+        }
+      ],
+      "gaps": [],
+      "status": "proposed"
+    },
+    {
+      "id": "REC-SYN-SLOTS-250",
+      "claim": "250 slots",
+      "class": "hipótese",
+      "scope": {
+        "model": "SYN-1",
+        "firmware": "desconhecido"
+      },
+      "sources": [
+        {
+          "ref": "SRC-SYN-B",
+          "kind": "secondary",
+          "locator": "seção Recursos"
+        }
+      ],
+      "contradictions": [
+        {
+          "with": "REC-SYN-SLOTS-200",
+          "note": "fonte original diz 200"
+        }
+      ],
+      "gaps": [
+        "firmware da fonte promocional desconhecido"
+      ],
+      "status": "proposed"
+    }
+  ]
+}

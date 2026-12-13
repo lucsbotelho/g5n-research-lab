@@ -17,3 +17,6 @@
 *.ogg binary
 *.zip binary
 *.zdl binary
+
+# Áudio de fixtures sintéticas: sem normalização de bytes
+*.wav binary

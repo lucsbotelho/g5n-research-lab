@@ -472,7 +472,8 @@ class Cli(unittest.TestCase):
             self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["verdict"], "DENTRO_DO_LIMITE_ARITMETICO")
 
 
-SKILLS = ["g5n-effect-catalog", "g5n-patch-inspector", "g5n-dsp-analyzer"]
+SKILLS = ["g5n-effect-catalog", "g5n-patch-inspector", "g5n-dsp-analyzer", "g5n-audio-analyzer", "g5n-source-integrity"]
+NEEDS_NUMPY = {"g5n-audio-analyzer"}  # exemplos executados em tests/contract/test_audio.py (.venv)
 SECOES = ("## Quando usar", "## Entrada", "## Saída", "## Erros", "## Critérios", "## Exemplo")
 
 
@@ -499,7 +500,7 @@ class Skills(unittest.TestCase):
             self.assertNotRegex(txt, r"(?i)C:\\|/Users/|lucas")  # sem caminhos pessoais
 
     def test_script_referenciado_existe_e_exemplos_executam(self):
-        for nome in SKILLS:
+        for nome in (n for n in SKILLS if n not in NEEDS_NUMPY):
             _, corpo, _ = self.doc(nome)
             linhas = [l.strip() for l in corpo.splitlines() if l.strip().startswith("python scripts/")]
             self.assertTrue(linhas, nome)
@@ -519,7 +520,7 @@ class Skills(unittest.TestCase):
 
     def test_scripts_so_stdlib(self):
         permitido = {"argparse", "copy", "hashlib", "json", "math", "os", "re", "sys", "pathlib", "g5n_catalog", "g5n_dsp"}
-        for s in ("g5n_catalog.py", "g5n_dsp.py", "g5n_patch.py"):
+        for s in ("g5n_catalog.py", "g5n_dsp.py", "g5n_patch.py", "g5n_integrity.py"):
             mods = set(re.findall(r"^(?:import|from)\s+(\w+)", (ROOT / "scripts" / s).read_text(encoding="utf-8"), re.M))
             self.assertLessEqual(mods, permitido, s)
 

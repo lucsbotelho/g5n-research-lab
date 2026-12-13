@@ -2,7 +2,7 @@
 """Contrato de comunicação (D-030, D-054, D-055): validação por JSON Schema (jsonschema, Draft 2020-12; D-036)
 e triagem determinística da saída de subagentes. Requer `jsonschema` (use `.venv/`).
 
-CLI: contract.py <delegation|result|proposal|patch|dsp_report|patch_report> [arquivo|-]  → exit 0 válido · 1 inválido · 2 uso/E/S · 3 sem jsonschema.
+CLI: contract.py <delegation|result|proposal|patch|dsp_report|patch_report|audio_report|audio_comparison|integrity_report|source_registry> [arquivo|-]  → exit 0 válido · 1 inválido · 2 uso/E/S · 3 sem jsonschema.
 """
 import json
 import re
@@ -12,7 +12,9 @@ from pathlib import Path
 SCHEMAS = Path(__file__).resolve().parents[1] / "schemas"
 KINDS = {"delegation": "delegation.schema.json", "result": "result.schema.json",
          "proposal": "knowledge-proposal.schema.json", "patch": "patch.schema.json",
-         "dsp_report": "dsp-report.schema.json", "patch_report": "patch-report.schema.json"}
+         "dsp_report": "dsp-report.schema.json", "patch_report": "patch-report.schema.json",
+         "audio_report": "audio-report.schema.json", "audio_comparison": "audio-comparison.schema.json",
+         "integrity_report": "integrity-report.schema.json", "source_registry": "source-registry.schema.json"}
 FENCE = re.compile(r"```(?:json)?\s*\n(.*?)\n```", re.S)
 FINAL_OK = {"DONE", "CACHED"}
 

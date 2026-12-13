@@ -1,0 +1,7 @@
+{
+  "same_input_signal": true,
+  "variable_under_test": "nível de entrada (sintético)",
+  "repetitions": 3,
+  "gain_matched": false,
+  "notes": "fixture sintética"
+}

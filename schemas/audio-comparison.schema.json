@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g5n.local/schemas/audio-comparison.schema.json",
+  "title": "Comparação A/B (g5n_audio compare): válida, limitada ou não verificável; nunca afirma qual timbre é melhor",
+  "type": "object",
+  "required": [
+    "report_version",
+    "kind",
+    "a",
+    "b",
+    "conditions",
+    "checks",
+    "classification",
+    "reasons",
+    "alignment",
+    "deltas",
+    "conclusion_allowed",
+    "statement",
+    "warnings",
+    "limitations"
+  ],
+  "properties": {
+    "report_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "ab_comparison"
+    },
+    "a": {
+      "type": "object",
+      "required": [
+        "file",
+        "format",
+        "channels"
+      ],
+      "properties": {
+        "file": {
+          "type": "object",
+          "required": [
+            "name",
+            "size_bytes",
+            "sha256"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "format": {
+          "type": "object",
+          "required": [
+            "container",
+            "encoding",
+            "bits",
+            "channels",
+            "sample_rate_hz",
+            "frames",
+            "duration_s"
+          ],
+          "properties": {
+            "encoding": {
+              "enum": [
+                "PCM_INT",
+                "IEEE_FLOAT"
+              ]
+            },
+            "bits": {
+              "enum": [
+                8,
+                16,
+                24,
+                32,
+                64
+              ]
+            },
+            "channels": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sample_rate_hz": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "frames": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "b": {
+      "type": "object",
+      "required": [
+        "file",
+        "format",
+        "channels"
+      ],
+      "properties": {
+        "file": {
+          "type": "object",
+          "required": [
+            "name",
+            "size_bytes",
+            "sha256"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "format": {
+          "type": "object",
+          "required": [
+            "container",
+            "encoding",
+            "bits",
+            "channels",
+            "sample_rate_hz",
+            "frames",
+            "duration_s"
+          ],
+          "properties": {
+            "encoding": {
+              "enum": [
+                "PCM_INT",
+                "IEEE_FLOAT"
+              ]
+            },
+            "bits": {
+              "enum": [
+                8,
+                16,
+                24,
+                32,
+                64
+              ]
+            },
+            "channels": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sample_rate_hz": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "frames": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "detail"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "pass",
+              "limit",
+              "unverifiable"
+            ]
+          }
+        }
+      }
+    },
+    "classification": {
+      "enum": [
+        "TECNICAMENTE_VALIDA",
+        "LIMITADA",
+        "NAO_VERIFICAVEL"
+      ]
+    },
+    "conclusion_allowed": {
+      "const": false
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 10
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "const": "NAO_VERIFICAVEL"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "deltas": {
+            "type": "null"
+          },
+          "residual": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "const": "TECNICAMENTE_VALIDA"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "items": {
+              "properties": {
+                "status": {
+                  "const": "pass"
+                }
+              }
+            }
+          },
+          "reasons": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "const": "LIMITADA"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "minItems": 1
+          },
+          "checks": {
+            "not": {
+              "contains": {
+                "properties": {
+                  "status": {
+                    "const": "unverifiable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

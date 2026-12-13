@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g5n.local/schemas/source-registry.schema.json",
+  "title": "Registro mínimo de fontes e afirmações (entrada de g5n_integrity; NÃO é a base de conhecimento da etapa 10)",
+  "type": "object",
+  "required": [
+    "sources",
+    "records"
+  ],
+  "properties": {
+    "registry_version": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "license",
+          "distribution",
+          "provenance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          },
+          "kind": {
+            "enum": [
+              "original",
+              "transcription",
+              "interpretation",
+              "computation",
+              "measurement",
+              "secondary"
+            ]
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "distribution": {
+            "enum": [
+              "publico",
+              "privado",
+              "pendente"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "provenance": {
+            "type": "object",
+            "required": [
+              "origin"
+            ],
+            "properties": {
+              "origin": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "claim",
+          "class",
+          "scope",
+          "sources",
+          "contradictions",
+          "gaps",
+          "status"
+        ]
+      }
+    }
+  }
+}
