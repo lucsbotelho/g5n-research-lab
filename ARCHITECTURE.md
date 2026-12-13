@@ -69,7 +69,7 @@ gap { reason, action, acceptance }   # complementação (§8 da spec)
 ```
 Requisitos: preservar IDs/referências, evidências, testes, limitações e critérios de complementação; renderização idempotente (mesmo JSON → mesmas tags).
 
-**Validação (D-036):** biblioteca `jsonschema`, Draft 2020-12; sem validador próprio. Instalação **adiada para a etapa 08**, em ambiente virtual (`.venv/`, já ignorado) e versão fixada. Hoje `jsonschema` **não está instalado** [C]; a stdlib não valida JSON Schema.
+**Validação (D-036):** biblioteca `jsonschema`, Draft 2020-12; sem validador próprio. Instalado na etapa 08 (D-068): `.venv/`, `requirements.txt` com versões fixas; a stdlib não valida JSON Schema. **Contrato v1 implementado** (D-069): `schemas/`, `scripts/contract.py`, `scripts/render_tags.py`.
 
 ## 8. Testes e regressão (D-031)
 | Categoria | Cobre | Quando |

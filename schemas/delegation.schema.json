@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "g5n delegation v1 (D-054)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "objective", "acceptance", "output_format"],
+  "properties": {
+    "task_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+    "objective": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "scope": { "type": "string", "maxLength": 500 },
+    "skill": { "type": ["string", "null"], "pattern": "^[a-z0-9-]+$" },
+    "inputs": { "type": "array", "items": { "type": ["string", "number", "boolean", "object"] }, "maxItems": 20 },
+    "refs": {
+      "description": "Ponteiros (IDs/caminhos) sem espaços: nunca conteúdo nem histórico.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^\\S{1,200}$" },
+      "maxItems": 20
+    },
+    "acceptance": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_turns": { "type": "integer", "minimum": 1, "maximum": 25 },
+        "model": { "enum": ["haiku", "sonnet", "opus"] },
+        "effort": { "enum": ["low", "medium", "high", "xhigh", "max"] }
+      }
+    },
+    "output_format": { "const": "json" }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "g5n knowledge proposal v1 (curadoria sem Write: o research-specialist PROPÕE; o registro é etapa 10)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "claim", "class", "scope", "sources", "contradictions", "gaps", "status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+    "claim": { "type": "string", "minLength": 1 },
+    "class": { "enum": ["confirmado", "provável", "hipótese", "refutado"] },
+    "scope": {
+      "description": "Modelo e firmware a que a afirmação se aplica; 'desconhecido' é explícito, nunca omitido.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "firmware"],
+      "properties": { "model": { "type": "string", "minLength": 1 }, "firmware": { "type": "string", "minLength": 1 } }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "kind", "locator"],
+        "properties": {
+          "ref": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["original", "transcription", "interpretation", "computation", "measurement", "secondary"] },
+          "locator": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["with", "note"],
+        "properties": { "with": { "type": "string", "minLength": 1 }, "note": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "gaps": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "status": { "const": "proposed" }
+  },
+  "allOf": [
+    {
+      "description": "confirmado: ao menos uma fonte original ou medição e nenhuma contradição aberta.",
+      "if": { "properties": { "class": { "const": "confirmado" } }, "required": ["class"] },
+      "then": {
+        "properties": {
+          "sources": { "contains": { "properties": { "kind": { "enum": ["original", "measurement"] } } }, "minItems": 1 },
+          "contradictions": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "description": "provável/refutado: ao menos uma fonte.",
+      "if": { "properties": { "class": { "enum": ["provável", "refutado"] } }, "required": ["class"] },
+      "then": { "properties": { "sources": { "minItems": 1 } } }
+    },
+    {
+      "description": "hipótese: a lacuna que a mantém como hipótese é explícita.",
+      "if": { "properties": { "class": { "const": "hipótese" } }, "required": ["class"] },
+      "then": { "properties": { "gaps": { "minItems": 1 } } }
+    }
+  ]
+}

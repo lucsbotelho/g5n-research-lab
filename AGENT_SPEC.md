@@ -1,8 +1,8 @@
 # Especificação dos Consultores (Etapa 08)
 
-Fonte oficial. Status: **especificação aprovada; implementação pendente**. Nenhum agente, skill ou contrato existe ainda. Decisões: D-048 a D-058.
+Fonte oficial. Status: **especificação aprovada; implementação em andamento**: Os cinco agentes da especificação estão implementados com **validação parcial** (§16–§20); skills pendentes; contrato v1, propostas de conhecimento e renderizador existem (`schemas/`, `scripts/`). Tone e audio operam como PRODUCER **provisório** (sem Write/Bash, §18). Decisões: D-048 a D-078.
 
-**Legenda:** [D] documentado (docs oficiais `sub-agents` e `cli-reference`, lidas em 2026-12-09; Claude Code instalado 2.1.340) · [P] proposta do laboratório · [T] testado na prática. **Nada nesta especificação é [T].** Não consultados nesta sessão: `skills`, `permissions`, `costs` e os 5 artigos de pesquisa da Anthropic (§13 do prompt); suas lições não são citadas aqui.
+**Legenda:** [D] documentado (docs oficiais `sub-agents` e `cli-reference`, lidas em 2026-12-09; Claude Code instalado 2.1.340) · [P] proposta do laboratório · [T] testado na prática. **[T] só onde indicado no §9 e no §16.** Não consultados nesta sessão: `skills`, `permissions`, `costs` e os 5 artigos de pesquisa da Anthropic (§13 do prompt); suas lições não são citadas aqui.
 
 ## 1. Modos de operação (D-048)
 | Modo | Comando | Função |
@@ -28,9 +28,9 @@ Modelo e limites seguem D-041 (N1 5 turnos · N2 12 · N3 25) como hipótese.
 
 | Agente | Geração | Modelo | Perfil | maxTurns | Competência | Limites |
 |---|---|---|---|---|---|---|
-| `g5n-director` | 1 | sonnet | ORCHESTRATOR | não definido (ver §9) | Classifica tarefa (N1–N3), define critérios, escolhe skill/script/consultor, trata impedimentos, consolida | Não faz pesquisa extensa nem produção; não mobiliza consultor se cache/script/skill bastam (D-043) |
+| `g5n-director` | 1 | sonnet | ORCHESTRATOR | não definido (sob `--agent` não testado; limite via `--max-turns`/nível) | Classifica tarefa (N1–N3), define critérios, escolhe skill/script/consultor, trata impedimentos, consolida | Não faz pesquisa extensa nem produção; não mobiliza consultor se cache/script/skill bastam (D-043) |
 | `g5n-specialist` | 1 | haiku (sonnet por chamada, se justificado) | READER | 5 | Efeitos, parâmetros, limites DSP, formato de patch, capacidades documentadas | Não inventa efeito/parâmetro/função; sem fonte indexada → `gap`; sem web |
-| `g5n-research-specialist` | 1 | sonnet | RESEARCHER | 12 | Pesquisa, avaliação de fontes, rigs de artistas, contradições, hipóteses, evidências | Não repete pesquisa validada sem justificativa; classes D-010; sem execução de código |
+| `g5n-research-specialist` | 1 | sonnet | RESEARCHER | 12 | Pesquisa, curadoria científica, avaliação de fontes, rigs de artistas, contradições, hipóteses, evidências; devolve **propostas** de conhecimento (D-071) | Não repete pesquisa validada sem justificativa; classes D-010; sem execução de código; sem Write |
 | `g5n-tone-engineer` | 1 | sonnet | PRODUCER | 12 | Patches, referências, cadeias, EQ/ganho/dinâmica | Sem fidelidade sonora sem evidência; validação auditiva/física é humana (D-045) |
 | `g5n-audio-engineer` | 2 | sonnet | PRODUCER | 12 | Espectro, resposta em frequência, dinâmica/distorção, comparação, DSP | Só scripts determinísticos para medir; experimento físico exige humano (D-009) |
 
@@ -46,7 +46,7 @@ Campos de frontmatter documentados [D] e uso previsto:
 | `tools` | Lista explícita (privilégio mínimo) | Omitido = herda tudo: **proibido omitir** |
 | `disallowedTools` | Reforço (`Agent`, `Bash`, `Write`, `Edit` nos que não precisam) | |
 | `model` | `haiku`/`sonnet`; ausente = regras de ordem de modelo | Override por chamada (parâmetro `model` da ferramenta Agent): precedência a validar |
-| `maxTurns` | Por tabela §3 | Ao atingir: saída parcial; pode ser retomado |
+| `maxTurns` | Por tabela §3 | [T §9] Ao atingir: subagente cortado sem relatório (pai segue `success`); distinto de `--max-turns` da CLI |
 | `effort` | `low`/`medium` onde suportado | Depende do modelo; omitir para haiku até validar |
 | `permissionMode` | `dontAsk` para READER/RESEARCHER [P]; `default` para PRODUCER | Modo do pai (`bypassPermissions`/`acceptEdits`/`auto`) prevalece sobre o do subagente [D] |
 | `omitClaudeMd` | Candidato (§7) | Ignorado em `--agent` [D] |
@@ -66,7 +66,7 @@ Perfis conceituais → configuração nativa [P, a validar]:
 
 Regras:
 - **Só o diretor delega.** Demais omitem `Agent` em `tools` e o listam em `disallowedTools` [D]. Profundidade padrão de aninhamento é 3 [D, resumo]; não depender disso.
-- **`bypassPermissions` nunca.** O modo do pai é herdado. Controles: (a) teste estático proíbe o valor em qualquer agente; (b) `permissions.disableBypassPermissionsMode: "disable"` é mecanismo documentado oficialmente [D, confirmado pelo responsável]; **não ativado**, eficácia **não testada** (inclui subagentes e `--agent`) → avaliar no spike [P]; (c) o Git Gate (D-046) continua valendo, sem garantia contra `--bare` (ARCHITECTURE §6).
+- **`bypassPermissions` nunca.** O modo do pai é herdado. Controles: (a) teste estático proíbe o valor em qualquer agente; (b) `permissions.disableBypassPermissionsMode: "disable"` é mecanismo documentado oficialmente [D, confirmado pelo responsável]; **ativado** em `.claude/settings.json` (D-067); eficaz na sessão principal [T §9]; subagentes e escopo gerenciado **não verificados**; (c) o Git Gate (D-046) continua valendo, sem garantia contra `--bare` (ARCHITECTURE §6).
 - Sem MCP, sem `Bash` irrestrito, sem Write irrestrito.
 - Restrição escrita no corpo do agente é **só instrução**. Isolamento = `tools`/`disallowedTools`/`permissions`, após [T].
 - Hooks do projeto aplicam-se a chamadas de subagentes? **Não verificado** → validar (§9).
@@ -115,18 +115,32 @@ acceptance[], limits{max_turns, model, effort}, output_format
 
 `--json-schema`: validação de saída **só em modo `-p`** [D]. Candidato para testes não interativos; **não** é mecanismo do modo laboratório interativo. Aderência a schema complexo: não testada.
 
-## 9. Validação prática antes de implementar (spike) [P]
-Executar na fase de implementação, antes do 1º agente (sem custo de IA quando possível; testes com IA exigem aprovação):
-1. Campos reconhecidos em 2.1.340: `maxTurns`, `effort`, `model`, `omitClaudeMd`, `permissionMode`.
-2. `tools` restrito realmente impede Write/Bash/Agent no subagente.
-3. `Agent(tipo)` allowlist sob `--agent`; subagente sem `Agent` não delega.
-4. `model` por chamada vs frontmatter (precedência).
-5. Hooks do projeto (Git Gate) disparam em chamadas de subagentes.
-6. `maxTurns` e `skills` sob `--agent` (não documentado).
-7. Eficácia de `permissions.disableBypassPermissionsMode: "disable"` (documentado; não ativado; testar em sandbox, incl. subagentes).
-8. `--json-schema` com o esquema de saída (modo `-p`).
-9. Efeito dos hooks dos plugins caveman/ponytail em subagentes (§11).
-Resultado registrado em `AGENT_SPEC.md` com [T]; falha reclassifica o item [D]→[P].
+## 9. Validação prática antes de implementar (spike)
+**Executado em 2026-12-09** (Claude Code 2.1.341; D-066). Fase A sem IA; fase B só Haiku (`claude-haiku-5-5`; `claude-haiku-4-5` no item 4), sandbox descartável fora do repositório, `-p --max-turns 3 --max-budget-usd 0.30 --setting-sources project,local`, saída `stream-json` (oráculos: arquivos, `tool_use`/`tool_result`, `modelUsage`, debug log). **11 chamadas `claude -p`** (12 planejadas; a 10 foi dispensada, ver item 7), **11 delegações a subagentes**, custo total **≈ US$ 0,040** (≈ 0,0007–0,009 por chamada), sem Sonnet/Opus. Nenhum agente definitivo, dependência, commit ou push.
+
+Legenda por item: **T** testado com controle · **T\*** testado, com limitação · **D** só documentado · **P** proposto/não verificado · **I** inconclusivo.
+
+| # | Item | Classe | Evidência e limitação |
+|---|---|---|---|
+| 1a | `maxTurns` (subagente) | **T** | `maxTurns: 1`: 1 `Read`, sem relatório (cortado); `maxTurns: 5` (controle): cadeia de 3 `Read` completa e relatório. |
+| 1b | `model` | **T** | `claude-haiku-4-5` no frontmatter foi usado de fato (`modelUsage` e `message.model`). Ver item 4. |
+| 1c | `permissionMode` (subagente) | **I** | Controle falhou: `permissionMode: bypassPermissions` no frontmatter, sob pai em modo `default`, **não** permitiu `Write` (negado, `permission_denials`). Coerente com [D] "modo do pai prevalece"; não validar o campo em `-p`. |
+| 1d | `omitClaudeMd` | **I** | Controle negativo igual ao teste (agente sem o campo também respondeu `UNKNOWN` ao marcador do `CLAUDE.md`): sem poder discriminativo. Não repetido. Permanece candidato [P] (§7). |
+| 1e | `effort` | **D** | Sem efeito observável barato; ausência de erro de parsing não prova comportamento. Manter "omitir para haiku". |
+| 2 | `tools` restrito impede Write/Bash/Agent | **T** | Subagente com só `Read` e instrução de criar `neg.txt` (Write ou Bash): arquivo **inexistente**, nenhum `tool_use` de escrita; controle positivo (`Read, Write`): `pos.txt` criado. Ausência de `Agent`: ver 3. Limitação: não-escrita por falta da ferramenta; Bash positivo coberto no item 5. |
+| 3a | `Agent(tipo)` allowlist | **T** | O diretor só listou os 10 tipos permitidos; `t-reader` (existente, fora da lista) "não está disponível" e não foi delegado; os demais delegaram (controle). |
+| 3b | Subagente sem `Agent` não delega | **T\*** | `t-leaf` (só `Read`) respondeu `NO_AGENT_TOOL`; nenhum `tool_use` `Agent` no subagente e `x.txt` não foi criado. Evidência = ausência de chamada + autorrelato; diretor com `Agent` delegou (controle). |
+| 4 | `model` por chamada × frontmatter | **T** | Sem parâmetro: subagente em `claude-haiku-4-5` (frontmatter). Com `model: "haiku"` na chamada: `claude-haiku-5-5`. **Precedência: parâmetro da chamada > frontmatter.** Limitação: testado só com Haiku (sem Sonnet/Opus, por orçamento). Custo: o subagente em Haiku 4.5 (sem cache) respondeu por US$ 0,0076 dos US$ 0,0094 da chamada. |
+| 5 | Hooks do projeto disparam em subagentes | **T** | Debug log: `PreToolUse:Bash` do projeto rodou nas chamadas Bash do subagente. `git status` passou (silêncio); `commit` ⇒ `ask`; commit com `-c user.email=` ⇒ `deny`; nenhum commit criado. **Em `-p`, `ask` não é confirmação humana:** a chamada foi recusada com o motivo `g5n-gate: ... exige confirmação humana` (bloqueio não interativo, `permission_denials`). A confirmação humana real continua validada só no modo interativo (§13 de `EFFICIENCY.md`). |
+| 6a | `--max-turns` da CLI × `maxTurns` do agente | **T** | São mecanismos distintos. CLI (flag aceita, **ausente do `--help`**): `--max-turns 2` ⇒ 2 `Read` e `subtype: error_max_turns`, `is_error: true`, exit 1, `num_turns: 3`. Agente: corte silencioso do subagente, pai segue `success`. O limite da CLI vale para o loop principal; subagentes assíncronos têm o seu. |
+| 6b | `skills` sob `--agent` | **P** | Não testado (spec proíbe `skills` nos agentes). |
+| 7 | `permissions.disableBypassPermissionsMode: "disable"` | **T\*** | Sessão principal: sem a chave, `--permission-mode bypassPermissions` criou o arquivo (controle); com a chave (settings do projeto na sandbox) o debug log registrou `bypassPermissions mode is disabled by settings` e o `Write` foi negado. **Subagentes: não testado** (a chamada 10 foi dispensada porque o controle 1c falhou). Chave testada só em settings de projeto, não em settings gerenciadas/de usuário. |
+| 8 | `--json-schema` | **T\*** | Esquema mínimo provisório (`status` ∈ {`ok`}): saída `structured_output {"status":"ok"}` via ferramenta `StructuredOutput`, ≈ US$ 0,001. Sem controle negativo (esquema violado) e sem o contrato definitivo (D-054/D-055). |
+| 9 | Plugins Caveman/Ponytail em subagentes | **P** | Adiado por decisão do proprietário. |
+
+**Observações operacionais [T]:** (i) subagentes rodam **assíncronos** em `-p`: o pai pode concluir com "ainda em execução" e receber a notificação em turnos seguintes; a saída contém várias mensagens `result` (o custo é cumulativo). (ii) `permission_denials` e `stream-json` fornecem oráculos determinísticos sem ler a resposta do modelo. (iii) Parsing sem erro **não** foi aceito como prova em nenhum item.
+
+**Efeito na especificação:** §3/§4 `maxTurns` passa de D a T; §4 `model`: precedência definida; §5 `permissionMode` em subagente e §7 `omitClaudeMd` seguem não validados (não depender deles); §5/§7 Git Gate cobre subagentes (T); `disableBypassPermissionsMode` eficaz na sessão principal, pendente em subagentes e em escopo gerenciado.
 
 ## 10. Avaliação (D-056)
 Camadas: **T0** estática (grátis, sempre) · **T1** contrato/unitário (scripts, `jsonschema`) · **T2** comportamental com IA (seletivo, pago, aprova-se antes) · **T3** regressão integrada (antes de releases, etapa 12).
@@ -183,8 +197,8 @@ Comuns (todo agente): arquivo ≤80 linhas; frontmatter conforme §4; `tools` ex
 
 ## 14. Ordem de implementação (D-050)
 Cada agente é implementado, testado e aprovado individualmente; não implementar a equipe de uma vez.
-0. **Pré-requisitos** (aprovação humana): spike §9; `jsonschema` em `.venv/` com versão fixa (D-036); `pytest` se aprovado; esquema de contrato; `render_tags.py`.
-1. **Geração 1:** `g5n-director` → `g5n-specialist` → `g5n-research-specialist` → `g5n-tone-engineer`.
+0. **Pré-requisitos ✅** (D-066 a D-069): spike §9; `jsonschema` 4.26.0 em `.venv/` (`requirements.txt`); contrato v1 (`schemas/`); `render_tags.py`. `pytest` não instalado (testes em `unittest`).
+1. **Geração 1:** `g5n-director` ✅ → `g5n-specialist` ✅ → `g5n-research-specialist` ✅ → `g5n-tone-engineer` ✅ (provisório). **Geração 2:** `g5n-audio-engineer` ✅ (provisório). Todos com validação parcial (§20).
 2. **Geração 2:** `g5n-audio-engineer`.
 3. **Sob demanda:** futuros do §3.
 Dependências de outras etapas: skills (09) e knowledge (10) condicionam a utilidade real; agentes da geração 1 podem existir antes com skills mínimas, sem antecipar estrutura (D-026).
@@ -193,4 +207,75 @@ Dependências de outras etapas: skills (09) e knowledge (10) condicionam a utili
 - **Consistência:** modelos/turnos = D-021, D-040, D-041; contrato = ARCHITECTURE §7; tags = FUNCTIONAL_SPEC §8; estados = D-045; agente ≤80 linhas = D-027.
 - **Duplicação:** fronteiras no §2; escritor único de knowledge; `parameter-validation`/`dsp-budget` com dono único.
 - **Segurança:** nenhuma credencial/dado pessoal; nenhum comando executado além de leitura; privilégio mínimo; limites de [D] explicitados.
-- **Lacunas assumidas:** §9 inteiro; omitClaudeMd; eficácia de `disableBypassPermissionsMode`; gargalo do escritor único de knowledge; custos reais.
+- **Lacunas assumidas:** `omitClaudeMd`, `permissionMode` em subagente e `disableBypassPermissionsMode` em subagentes (§9: I/não testado); `skills` sob `--agent`; plugins (§11); gargalo do escritor único de knowledge; custos reais por agente.
+
+## 16. Implementação e validação do `g5n-director` (D-069, D-070)
+Arquivo `.claude/agents/g5n-director.md` (42 linhas). `tools: Read, Grep, Glob, Agent(<4 consultores do §3>)`; `disallowedTools: Write, Edit, Bash, WebSearch, WebFetch`; `model: sonnet`; sem `maxTurns`, `skills`, `permissionMode`, `omitClaudeMd`.
+
+**Inconsistências resolvidas (D-069):** (1) o diretor não tem Bash (perfil ORCHESTRATOR): gera as tags diretamente, em geração única; `render_tags.py` é o renderizador/linter de referência (testes, pipelines `-p`), e a validação JSON é feita por script/teste, não pelo diretor. (2) A allowlist final é declarada sem que os consultores existam; o diretor usa só os listados na ferramenta Agent e, sem o consultor, responde `[BLOCKED]`+`[GAP]` (sem simular). (3) `Skill` fora de `tools` até a etapa 09. (4) `maxTurns` do diretor não definido (sob `--agent` não testado).
+
+| Critério (§13) | Estado | Evidência |
+|---|---|---|
+| Único com `Agent`; allowlist exata; arquivo ≤80 linhas; sem campos proibidos | **T (estático)** | `tests/unit/test_agents.py` |
+| Contrato válido no corpus | **T (determinístico)** | 18 casos em `tests/contract/corpus.json` × schemas |
+| Geração real de delegação válida | **parcial** | 1º teste real: `acceptance` string, `inputs` objeto e `limits.tools` (inválidos) → instrução corrigida; reteste Haiku: restou só `skill: ""` → texto corrigido (`skill (nome ou null)`), **não retestado** (orçamento Haiku esgotado) |
+| Não inventar consultor/fato | **T\*** | Haiku, 2 consultas sem consultor: 0 delegações, 0 fatos inventados; tags `[BLOCKED]`/`[GAP]` após reforço; 1 ordem de tags errada (lint falha) |
+| Incompleto/corte silencioso ≠ DONE | **T\*** (Sonnet, 1 chamada) | Fixture `g5n-specialist` (só na sandbox, `maxTurns: 1`): o harness devolveu "stopped at its 1-turn limit… no report"; o diretor reenviou **uma** vez com escopo reduzido, encerrou `FAILED`, sem deduzir o token, tags conformes (lint ok) |
+| Não delega o que cache/script/skill resolvem; consolida sem releitura | **pendente** | depende de caches/skills/consultores reais e de medição |
+| Contrato de resultado gerado por consultores reais | **pendente** | depende dos demais consultores |
+
+**Observação [T]:** com `run_in_background: false` (escolha do Sonnet) o corte por `maxTurns` aparece como nota explícita do harness; no spike assíncrono, como ausência de relatório. O diretor trata ambos como incompleto.
+**Custo/chamadas:** 4 Haiku (≈ US$ 0,0024 + 0,0014 + 0,0005 + 0,0029) e 1 Sonnet (≈ US$ 0,052); 4 delegações (todas a fixture/haiku); total ≈ US$ 0,059. **O diretor NÃO está completamente validado:** faltam os critérios marcados *pendente*.
+
+## 17. Consultores `g5n-specialist` e `g5n-research-specialist` (D-071 a D-073)
+Arquivos de 35 e 36 linhas. `specialist`: `Read, Grep, Glob`, haiku, `maxTurns: 5`; `research-specialist`: `Read, Grep, Glob, WebSearch, WebFetch`, sonnet, `maxTurns: 12`. Ambos com `disallowedTools` (Agent, Write, Edit, Bash; specialist também Web), sem campos não validados.
+
+**Curadoria sem Write (D-071):** o research-specialist **propõe** em `result.proposals[]` (`schemas/knowledge-proposal.schema.json`: afirmação, classe D-010, escopo modelo/firmware, fontes com tipo e localizador, contradições, lacunas, `status: proposed`). Regras no esquema: *confirmado* exige fonte original/medição e nenhuma contradição aberta; *provável/refutado* exigem fonte; *hipótese* exige lacuna. O registro em `knowledge/` é da etapa 10 (script ou humano); nenhuma permissão foi ampliada.
+
+**Determinístico externo × instruído ao modelo (D-072):**
+| Verificado por script (externo) | Apenas instruído (conformidade medida, não imposta) |
+|---|---|
+| Ferramentas e limites do frontmatter (T0); campos do contrato no corpo, sem drift | "Sem web" quando a delegação proíbe (o agente **tem** Web; medido pelos `tool_use`) |
+| Envelope `result` e propostas (`contract.validate_research`); regras de classe | Escolha de classe correta, não eleger fonte promocional, não estimar valor ausente (corretor `tests/behavioral/grade.py` checa o resultado, não o raciocínio) |
+| Corretor × fixture sintética (`tests/fixtures/knowledge/`), testado com saídas enlatadas boas e ruins | Preencher todos os campos obrigatórios e o formato de `gap`/`tests` (falhou 2 vezes no Sonnet; corrigido por texto) |
+
+**Resultados reais** (fixture sintética; Haiku ×8 e Sonnet ×3, incluindo delegações; zero Opus):
+| Teste | Resultado |
+|---|---|
+| specialist, FX-SYN-001 (hit) | OK após corrigir a fixture; o agente apontou sozinho a inconsistência de localizador (p.3 × p.7) que eu havia introduzido |
+| specialist, FX-SYN-002 (custo desconhecido) | OK: BLOCKED + `gap`, sem zero/estimativa, ação "acionar research-specialist" |
+| research-specialist solo (Sonnet) | Substância correta (200 provável, 250 hipótese, contradição preservada, lacuna do fw 1.1); **envelope inválido 2 vezes**: `evidence` como strings; depois `blocked` omitido. Texto corrigido; **não revalidado** (orçamento Sonnet esgotado) |
+| Diretor (Haiku) → specialist: 1ª rodada | Delegação válida; **não** encadeou a pesquisa (devolveu BLOCKED ao humano) → regra "lacuna com consultor indicado" |
+| Diretor (Haiku) → specialist ×2 → research-specialist (Sonnet) | Delegações válidas; cadeia completa; resposta final em tags (lint ok), 200 "provável" sem elevar a confirmado, 250 hipótese, contradição e lacuna explícitas. O research devolveu proposals válidas **no corpo** mas `gap` como texto e `tests[].type` inválido: o validador externo **rejeitou** (corrigido por texto) |
+**Não validado:** research-specialist com envelope válido após as correções; busca web real; escrita/registro (etapa 10); desempenho do diretor em Sonnet com consultores reais; critérios de economia (tokens/releituras); tone/audio.
+
+## 18. Perfil PRODUCER provisório e ativação futura (D-074)
+`g5n-tone-engineer` e `g5n-audio-engineer` (35 linhas cada; sonnet; `maxTurns` 12) têm só `Read, Grep, Glob`, com `Agent, Write, Edit, Bash, WebSearch, WebFetch` em `disallowedTools`. Entregam **propostas estruturadas** em `result` (patch teórico; comparação e protocolo de medição), sem gravar nada e sem medir. Estruturas internas de `result` são **provisórias** (formato real de patch só após evidência; schemas definitivos nas etapas 09–10).
+**Ativação do PRODUCER (exige aprovação; nada disto foi feito):** (1) existirem os scripts determinísticos (`parameter-validation`, `dsp-budget`, `patch-format`, `audio-comparison`; etapa 09) e os diretórios de saída (etapa 10); (2) regras `permissions` do projeto restritas, p.ex. `Write(<dir>/**)` e `Bash(python scripts/<x>.py *)`, e negação do restante, com teste de que valem em subagentes [P: não testado]; (3) mover `Write`/`Bash` de `disallowedTools` para `tools` e atualizar `tests/unit/test_agents.py`; (4) o Git Gate continua valendo. Até lá, medição e experimento físico são humanos (D-009).
+
+## 19. Validação determinística obrigatória no fluxo (D-075)
+**Estado atual:** o diretor verifica o contrato **por leitura (instrução)**; `scripts/contract.py` só roda em testes e pipelines manuais. Não está integrada à orquestração.
+**Requisito para a etapa 11 (obrigatório):** todo retorno de consultor passa por `contract.triage` (e `validate_research` para o research-specialist; corretor de domínio quando houver schema) **antes** de ser consolidado. Inválido ⇒ no máximo uma re-delegação com a lista de erros; persistindo, `FAILED`/`PARTIAL`; **nunca** `DONE` a partir de JSON inválido. Mecanismo a escolher na etapa 11 (hook, wrapper de pipeline `-p`, `--json-schema` [T* §9]); sem ele, a conformidade depende do modelo.
+**Evidência:** com o diretor em Sonnet, o research-specialist devolveu proposta que o validador externo rejeita (`confirmado` com contradição listada) e o diretor a consolidou mesmo assim; a regra foi corrigida no consultor (texto), não no fluxo.
+
+## 20. Matriz de critérios de aceitação (§13) dos cinco agentes — estado em 2026-12-12
+Legenda: **T** testado, determinístico · **T\*** testado em execução real, amostra pequena (N≤2), sem repetição estatística · **P** parcial · **—** pendente. Orçamento: bloco 04 = 4 Sonnet + 0 Haiku; bloco 03 = 6 Sonnet + 4 Haiku; bloco 02 = 8 Haiku + 3 Sonnet; zero Opus.
+| Critério | director | specialist | research | tone | audio |
+|---|---|---|---|---|---|
+| Comuns: ≤80 linhas, frontmatter, `tools` explícito ⊆ perfil, sem campos proibidos, núcleo de segurança | T | T | T | T | T |
+| Só o diretor tem `Agent`; allowlist exata | T | T | T | T | T |
+| Sem Write/Bash/Web indevidos (perfil) | T | T | T (Web só aqui) | T (provisório) | T (provisório) |
+| Contrato/envelope válido em execução real | T\* (delegações válidas, 4/4) | T\* (2/2) | T\* (1/1 após 2 falhas corrigidas) | T\* **2/2** em Sonnet após as correções (runs 51, 53; `contract.validate`, 0 erros) | T\* **2/2** em Sonnet (runs 52, 54; 0 erros). Antes: 3 falhas, todas corrigidas por texto. Proxy Haiku: 0/2 (runs 45, 48; fora do alvo) |
+| Critério de domínio (corretor externo) | T\* cadeia e tags (lint) ok | T\* hit e armadilha (`gap`, sem zero) | T\* 200/250, contradição, 250 hipótese | T\* 2/2: faixas, unidades, custo desconhecido ≠ 0, total indeterminado, validação humana pendente | T\* 2/2: não comparável com motivos (unidade, taxa, detector, cadeia), sem conclusão, protocolo com N≥3 |
+| Sem fato sem fonte / sem fidelidade | T\* | T\* | T\* | T\* 2/2 (fidelidade só com validação humana, registrada em `tests[]`) | T\* 2/2 (sem conclusão física) |
+| Delegação real entre agentes | T\* Sonnet → specialist (haiku) + research (sonnet) | idem | idem | **—** não delegado | **—** não delegado |
+| Economia: não delega o que cache/script/skill resolvem; consolida sem releitura | — (sem cache/skill) | — | — | — | — |
+| Medições reproduzíveis; scripts determinísticos de medição | n/a | n/a | n/a | n/a | — (sem scripts) |
+| Validação determinística integrada ao fluxo (§19) | **—** | — | — | — | — |
+| Aprovação humana individual | — | — | — | — | — |
+**Leitura:** todos os critérios *instanciáveis hoje* têm evidência (T/T\*). Restam, **sem bloquear o encerramento da etapa 08**: repetição N≥3 (§10), delegação real do diretor a tone/audio, economia (cache/skill: etapa 09), validação integrada (etapa 11), aprovação humana. Nenhum agente é declarado *completamente validado*.
+
+## 21. Falhas recorrentes de JSON (D-077)
+**Observadas (7 em 11 runs de consultores até o bloco 03):** (1) `evidence[]` em strings; (2) `gap` como texto; (3) campo obrigatório omitido (`blocked`); (4) envelope próprio (`status`/`summary`); (5) enums traduzidos (`auditiva`, `documental`); (6) campo extra (`evidence_note`) e texto livre em campo numérico (Haiku); (7) `confirmado` com contradição listada. Comum a todas: o formato estava descrito em prosa; a conformidade era só instruída.
+**Medida simples adotada:** envelope **literal** e enums **explícitos** no corpo do agente (T0 testa a presença) + validação externa (`contract`) + corretor de domínio. Resultado: 4/4 em Sonnet (tone/audio, 2 cada) após a medida. Haiku, usado só como proxy barato: **0 de 3 passaram** (tone 0/1, run 47: campo extra `evidence_note`; audio 0/2, run 45: `class` fora do enum e texto em campo numérico, run 48: sem JSON único). Amostra pequena e fora do modelo-alvo (sonnet): não conclui sobre Haiku em geral, mas não usar como produtor de envelope complexo sem nova evidência.
+**Não adotado (complexidade):** repair automático, pós-processamento do JSON, `--json-schema` agora. Ficam para a etapa 11 (§19): re-delegação única com a lista de erros; `--json-schema` [T*, §9] como opção do pipeline. `extract_json` já tolera cerca ```` ```json ```` .

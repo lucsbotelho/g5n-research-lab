@@ -200,3 +200,50 @@ Causa raiz do incidente ae965a8 permanece indeterminada; investigação históri
 
 ## D-065 — 2026-12-09 — Encerramento da correção do Git Gate
 Validação humana em sandbox (modos `default` e `auto`, identidade, fail-closed) concluída. Decisões: manter os limites residuais documentados; **não adotar** `bypassPermissions`; não ampliar a investigação histórica de ae965a8; **adiar** `permissions.ask` complementar (reavaliar com aprovação); preservar a sandbox temporariamente como evidência. Próxima atividade: spike de `AGENT_SPEC.md` §9. Concretiza D-063/D-064.
+
+## D-066 — 2026-12-09 — Resultado do spike técnico (08)
+Spike executado conforme `AGENT_SPEC.md` §9 (fase A sem IA; fase B só Haiku, 11 chamadas, ≈ US$ 0,040). Itens classificados T/T*/I/D/P no próprio §9. Consequências: (a) `maxTurns` de subagente é efetivo e distinto de `--max-turns` da CLI; (b) precedência de `model`: parâmetro da chamada > frontmatter; (c) hooks do projeto (Git Gate) disparam em subagentes; em `-p`, `ask` vira recusa não interativa, não confirmação humana; (d) `permissions.disableBypassPermissionsMode: "disable"` é eficaz na sessão principal (settings de projeto), não verificado em subagentes nem em escopo gerenciado; (e) `permissionMode` e `omitClaudeMd` em subagentes **não** devem ser considerados validados; (f) `--json-schema` funciona com esquema mínimo; contrato definitivo segue adiado (D-054/D-055). Sem agentes, dependências, commit ou push. **Pendente de aprovação humana.**
+
+**Aprovação humana (2026-12-09):** D-066 aprovada, preservadas as limitações registradas no §9 (itens I/não testados).
+
+## D-067 — 2026-12-09 — `disableBypassPermissionsMode` ativado no projeto
+`permissions.disableBypassPermissionsMode: "disable"` em `.claude/settings.json` (escopo do projeto; hooks inalterados). Eficaz na sessão principal [T]; subagentes e escopo gerenciado não verificados. `AGENT_SPEC.md` §5, §9. Concretiza D-052.
+
+## D-068 — 2026-12-09 — Ambiente virtual e `jsonschema`
+`.venv/` (ignorado) com `jsonschema==4.26.0` e dependências fixadas em `requirements.txt` (Python 3.14.7). Scripts operacionais (`git_gate`, `session_init`) seguem só stdlib; `contract.py`/`render_tags.py` validam com `jsonschema`; testes contratuais exigem o Python do `.venv` (sem a lib, são ignorados com aviso). `pytest` não instalado. Aplica D-036.
+
+## D-069 — 2026-12-09 — Contrato v1, renderizador e inconsistências do diretor
+`schemas/delegation.schema.json` e `schemas/result.schema.json` (Draft 2020-12, D-054/D-030), `scripts/contract.py` (validação e `triage` de saída de subagente: sem saída/JSON/contrato ⇒ `invalid`; `done` ≠ DONE/CACHED ⇒ `incomplete`; nunca promovido a DONE), `scripts/render_tags.py` (puro, idempotente, `lint`). Resoluções: diretor sem Bash gera as tags em geração única, com o renderizador como referência/teste; allowlist final declarada sem simular consultores; `Skill` omitido até a etapa 09; `maxTurns` do diretor indefinido. `AGENT_SPEC.md` §16. Concretiza D-030, D-054, D-055.
+
+## D-070 — 2026-12-09 — `g5n-director` implementado (validação parcial)
+Primeiro agente definitivo (§16), 42 linhas, sem recursos não validados. Validação: estática e contratual (determinísticas) + 4 chamadas Haiku e 1 Sonnet (≈ US$ 0,059). Critérios dependentes dos demais consultores permanecem pendentes; **não** declarado totalmente validado. Concretiza D-050.
+
+**Aprovação humana (2026-12-09):** D-066 a D-070 aprovadas preliminarmente, preservando as limitações registradas.
+
+## D-071 — 2026-12-09 — Curadoria por propostas estruturadas
+O research-specialist permanece sem Write: devolve `result.proposals[]` conforme `schemas/knowledge-proposal.schema.json` (classe D-010, escopo modelo/firmware, fontes tipadas, contradições, lacunas, `status: proposed`; regras de classe no esquema). `contract.validate_research` valida envelope e propostas. Registro em `knowledge/`: etapa 10. Nenhuma permissão ampliada. `AGENT_SPEC.md` §17. Resolve a incompatibilidade curadoria × ausência de Write.
+
+## D-072 — 2026-12-09 — Validação externa × conformidade instruída
+Separar nos relatórios o que script verifica (frontmatter, contrato, propostas, corretor `tests/behavioral/grade.py` contra fixture sintética, testado com saídas enlatadas) do que só é instruído ao modelo (p.ex. "sem web" num agente que tem Web; classe correta; campos obrigatórios), medindo o segundo pelos transcripts. Fixtures sintéticas rotuladas em `tests/fixtures/knowledge/` até a etapa 10. `AGENT_SPEC.md` §17.
+
+## D-073 — 2026-12-09 — `g5n-specialist` e `g5n-research-specialist` implementados; roteamento
+Dois agentes (35 e 36 linhas) com perfis READER e RESEARCHER e limites do §3. O diretor usa o modelo do frontmatter de cada consultor (specialist haiku; demais sonnet) salvo justificativa em `decision`, e encadeia o consultor indicado em `gap` antes de responder BLOCKED. Validação **parcial**: 8 chamadas Haiku e 3 Sonnet (≈ US$ 0,143; zero Opus); envelope do research-specialist não revalidado após as correções. Concretiza D-050.
+
+**Aprovação humana (2026-12-09):** D-071 a D-073 aprovadas preliminarmente.
+
+## D-074 — 2026-12-09 — Tone e Audio Engineer como PRODUCER provisório
+Implementados `g5n-tone-engineer` e `g5n-audio-engineer` (35 linhas, sonnet, `maxTurns` 12) sem Write nem Bash: entregam propostas estruturadas em `result` (estruturas provisórias, fixtures sintéticas em `tests/fixtures/`), sem skills da etapa 09. Condições de ativação do PRODUCER documentadas em `AGENT_SPEC.md` §18 (scripts determinísticos, diretórios definitivos, `permissions` restritas testadas em subagentes, aprovação). Competências da v1 reaproveitadas como requisitos, sem importar material (D-059). Concretiza D-050, D-052.
+
+## D-075 — 2026-12-09 — Validação determinística obrigatória na orquestração
+Requisito da etapa 11: todo retorno de consultor passa por `contract.triage`/`validate_research` antes de consolidar; inválido ⇒ uma re-delegação com erros, depois FAILED/PARTIAL, nunca DONE. **Hoje não ocorre em produção**: o diretor verifica por instrução (declarado no corpo do agente). Evidência: o diretor (Sonnet) consolidou retorno do research-specialist rejeitado pelo validador externo. `AGENT_SPEC.md` §19. Concretiza D-030, D-072.
+
+## D-076 — 2026-12-09 — Estado da validação do bloco 03
+Envelope do research-specialist revalidado (1/1 após correção). Diretor validado em Sonnet com consultores reais (cadeia specialist + research). Tone e audio: **não** revalidados no envelope após as correções (Sonnet esgotado; proxies Haiku: 0 de 3 passaram, 1 de tone e 2 de audio; amostra pequena e fora do modelo-alvo). Nenhum agente declarado completamente validado; matriz em `AGENT_SPEC.md` §20. Gasto do bloco: 6 Sonnet + 4 Haiku, ≈ US$ 0,27; zero Opus.
+
+**Aprovação humana (2026-12-12):** D-074 a D-076 aprovadas preliminarmente (bloco 03).
+
+## D-077 — 2026-12-12 — Conformidade de JSON: envelope literal + validação externa
+Falhas recorrentes de JSON (7 em 11 runs) tinham causa comum: formato descrito em prosa. Medida mínima: envelope literal e enums explícitos nos corpos dos agentes (testado em T0), validação externa por `contract`/corretores e, na etapa 11, uma re-delegação com erros (D-075). Sem repair automático. Evidência: tone e audio 2/2 cada em Sonnet (runs 51–54). JSON inválido nunca vale DONE. `AGENT_SPEC.md` §21.
+
+## D-078 — 2026-12-12 — Encerramento da etapa 08 (condicionado à aprovação humana)
+Cinco agentes implementados; critérios instanciáveis hoje com evidência; 72 testes automatizados (46 + 15 + 11); auditoria de permissões, dependências (só `jsonschema` e transitivas, `.venv` ignorado), privacidade e v1 (intocada) sem achados. Residuais **não bloqueantes**, transferidos: economia/cache/skill (09), registro de conhecimento (10), validação determinística na orquestração e ativação do PRODUCER (11), repetição N≥3 e delegação real do diretor a tone/audio. Validação permanece **parcial**: nada declarado completo. Vigora após aprovação e commit pelo humano.

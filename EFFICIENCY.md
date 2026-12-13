@@ -85,7 +85,7 @@ Dry-run do comando configurado, com `CLAUDE_PROJECT_DIR` expandido e sem IA: Ses
 Sandbox temporário, `claude --settings` com o gate: o hook retornou `permissionDecision: ask` e o Claude Code exibiu o diálogo nativo. **Yes** → o comando Git executou (no sandbox). **No** → "Did not run 1 call". `g5n.expectedEmail` configurado e validado no repositório oficial pelo responsável.
 
 ## 11. Testes
-`python -m unittest discover -s tests/unit` (stdlib). 26 testes: os 19 abaixo + 7 de regressão do §13 (`GateReconhecimento`). Os 19 (dos 15 iniciais: 2 removidos e 2 adaptados por causa do fim do arquivo de autorização; 6 novos de regressão), repositórios temporários, dados fictícios, config Git global isolada, sem commit/push; um teste confirma que HEAD e índice do repositório real não mudam.
+Unitários/estáticos: `python -m unittest discover -s tests/unit` (stdlib; 46 testes com os de `test_agents.py`). Contratuais e do corretor (exigem `jsonschema`): `.venv/Scripts/python -m unittest discover -s tests/contract` (15) e `-s tests/behavioral` (11); Linux/macOS: `.venv/bin/python`. De `test_scripts.py` (26): os 19 abaixo + 7 de regressão do §13 (`GateReconhecimento`). Os 19 (dos 15 iniciais: 2 removidos e 2 adaptados por causa do fim do arquivo de autorização; 6 novos de regressão), repositórios temporários, dados fictícios, config Git global isolada, sem commit/push; um teste confirma que HEAD e índice do repositório real não mudam.
 
 ## 12. Validação dos hooks em sessão real (temporária; sem tocar o repositório oficial)
 Pré-requisito: humano executa; nada é gravado em configuração global nem em `.claude/` do repositório oficial. `<REPO>` = caminho absoluto deste repositório.

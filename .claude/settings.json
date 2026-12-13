@@ -1,4 +1,7 @@
 {
+  "permissions": {
+    "disableBypassPermissionsMode": "disable"
+  },
   "hooks": {
     "SessionStart": [
       {

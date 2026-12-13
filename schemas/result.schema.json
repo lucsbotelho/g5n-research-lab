@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "g5n result v1 (D-030, ARCHITECTURE.md §7)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "task", "result", "model", "done", "evidence", "tests", "warnings", "blocked"],
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "prev": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+    "next": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "task": { "type": "string", "minLength": 1 },
+    "result": { "type": ["string", "object", "array", "null"] },
+    "model": { "type": "string", "minLength": 1 },
+    "done": { "enum": ["DONE", "PARTIAL", "BLOCKED", "FAILED", "CACHED"] },
+    "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+    "tests": { "type": "array", "items": { "$ref": "#/$defs/test" } },
+    "regression": { "type": ["string", "null"] },
+    "warnings": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "blocked": { "type": ["string", "null"] },
+    "decision": { "type": ["string", "null"] },
+    "handoff": { "type": ["string", "null"] },
+    "gap": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["reason", "action", "acceptance"],
+      "properties": {
+        "reason": { "type": "string", "minLength": 1 },
+        "action": { "type": "string", "minLength": 1 },
+        "acceptance": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "description": "DONE/CACHED: sem bloqueio e sem lacuna pendente.",
+      "if": { "required": ["done"], "properties": { "done": { "enum": ["DONE", "CACHED"] } } },
+      "then": { "properties": { "blocked": { "type": "null" }, "gap": { "type": "null" } } }
+    },
+    {
+      "description": "BLOCKED exige o motivo em `blocked` e a lacuna em `gap`.",
+      "if": { "required": ["done"], "properties": { "done": { "const": "BLOCKED" } } },
+      "then": { "properties": { "blocked": { "type": "string", "minLength": 1 }, "gap": { "type": "object" } }, "required": ["gap"] }
+    },
+    {
+      "description": "PARTIAL/FAILED exigem ao menos um aviso explicando a incompletude.",
+      "if": { "required": ["done"], "properties": { "done": { "enum": ["PARTIAL", "FAILED"] } } },
+      "then": { "properties": { "warnings": { "minItems": 1 } } }
+    }
+  ],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "class"],
+      "properties": {
+        "claim": { "type": "string" },
+        "ref": { "type": "string", "minLength": 1 },
+        "class": { "enum": ["confirmado", "provável", "hipótese", "refutado"] }
+      }
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "status"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["technical", "auditory", "physical"] },
+        "status": { "enum": ["passed", "failed", "skipped", "pending"] }
+      }
+    }
+  }
+}

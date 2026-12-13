@@ -1,0 +1,8 @@
+# Dependências de engenharia (D-036). Instalar em .venv/ (ignorado pelo Git):
+#   python -m venv .venv && .venv/Scripts/python -m pip install -r requirements.txt   (Linux/macOS: .venv/bin/python)
+# Versões fixadas em 2026-12-09 (Python 3.14.7). Scripts operacionais (git_gate, session_init) usam só a stdlib.
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+referencing==0.37.0
+rpds-py==2026.9.1
+attrs==26.1.0
