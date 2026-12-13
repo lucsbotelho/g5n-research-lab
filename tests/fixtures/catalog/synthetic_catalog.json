@@ -1,0 +1,48 @@
+{
+  "formato": "g5n_fx_catalog/1",
+  "gerado_por": "FIXTURE SINTÉTICA escrita à mão; não contém dados reais da G5n",
+  "modelo": "SYN-1",
+  "escala_dsp": "SYN-1 fw 1.0",
+  "fontes": {"efeitos": {"id": "SRC-SYN-A", "descricao": "manual fictício"}},
+  "limites": {
+    "dsp": {"1.0": {"valor": 100, "fonte": "SRC-SYN-A p.9"}},
+    "max_modulos": {"1.0": {"valor": 4, "fonte": "SRC-SYN-A p.9 (sintético)"}}
+  },
+  "resumo": {"n_efeitos": 4, "n_parametros": 10, "por_categoria": {"DELAY": 1, "FILTER": 1, "GAIN": 1, "REVERB": 1}},
+  "efeitos": [
+    {"fx_id": "FX-SYN-001", "nome": "Alpha", "nome_chart": "Alpha", "categoria": "GAIN", "disponibilidade_doc2017": "pre_carregado",
+     "dsp": {"valor": 12, "fonte": "SRC-SYN-A p.7", "escala": "SYN-1 fw 1.0", "motivo_ausencia": null},
+     "classificacao": "EVIDENCIADO",
+     "parametros": [
+       {"nome": "Gain", "tipo": "numerico", "intervalo_literal": "0 - 100", "min": 0, "max": 100, "valores": null, "faixas": null, "unidade": "%", "padrao": null, "classificacao": "CONFIRMADO", "origem": "SRC-SYN-A p.7"},
+       {"nome": "Tone", "tipo": "numerico", "intervalo_literal": "0 - 100", "min": 0, "max": 100, "valores": null, "faixas": null, "unidade": "%", "padrao": null, "classificacao": "CONFIRMADO", "origem": "SRC-SYN-A p.7"}
+     ]},
+    {"fx_id": "FX-SYN-002", "nome": "Beta", "nome_chart": "Beta", "categoria": "DELAY", "disponibilidade_doc2017": "so_baixavel",
+     "dsp": {"valor": null, "fonte": null, "escala": null, "motivo_ausencia": "sem valor na tabela sintética"},
+     "classificacao": "EVIDENCIADO",
+     "parametros": [
+       {"nome": "Time", "tipo": "numerico", "intervalo_literal": "10 - 500", "min": 10, "max": 500, "valores": null, "faixas": null, "unidade": "ms", "padrao": null, "classificacao": "EVIDENCIADO", "origem": "SRC-SYN-A p.8"},
+       {"nome": "Mix", "tipo": "numerico", "intervalo_literal": "0 - 100", "min": 0, "max": 100, "valores": null, "faixas": null, "unidade": "%", "padrao": null, "classificacao": "EVIDENCIADO", "origem": "SRC-SYN-A p.8"}
+     ]},
+    {"fx_id": "FX-SYN-003", "nome": "Gamma", "nome_chart": "Gamma", "categoria": "REVERB", "disponibilidade_doc2017": "pre_carregado",
+     "dsp": {"valor": 30, "fonte": "SRC-SYN-A p.7", "escala": "SYN-1 fw 1.0", "motivo_ausencia": null},
+     "classificacao": "EVIDENCIADO",
+     "parametros": [
+       {"nome": "Level", "tipo": "numerico", "intervalo_literal": "-40 - 0", "min": -40, "max": 0, "valores": null, "faixas": null, "unidade": "dB", "padrao": null, "classificacao": "EVIDENCIADO", "origem": "SRC-SYN-A p.8"},
+       {"nome": "Decay", "tipo": "numerico", "intervalo_literal": "0.1 - 10", "min": 0.1, "max": 10, "valores": null, "faixas": null, "unidade": "s", "padrao": null, "classificacao": "EVIDENCIADO", "origem": "SRC-SYN-A p.8"}
+     ]},
+    {"fx_id": "FX-SYN-004", "nome": "Delta", "nome_chart": "Delta", "categoria": "FILTER", "disponibilidade_doc2017": "pre_carregado",
+     "dsp": {"valor": 8, "fonte": "SRC-SYN-A p.7", "escala": "SYN-1 fw 1.0", "motivo_ausencia": null},
+     "classificacao": "EVIDENCIADO",
+     "parametros": [
+       {"nome": "Rate", "tipo": "discreto", "intervalo_literal": "SLOW, MID, FAST", "min": null, "max": null, "valores": ["SLOW", "MID", "FAST"], "faixas": null, "unidade": null, "padrao": null, "classificacao": "CONFIRMADO", "origem": "SRC-SYN-A p.8"},
+       {"nome": "Offset", "tipo": "misto", "intervalo_literal": "-10 - -1, 1 - 10", "min": null, "max": null, "valores": null, "faixas": [[-10, -1], [1, 10]], "unidade": null, "padrao": null, "classificacao": "EVIDENCIADO", "origem": "SRC-SYN-A p.8"},
+       {"nome": "Freq", "tipo": "nao_interpretado", "intervalo_literal": "20 - 20k", "min": null, "max": null, "valores": null, "faixas": null, "unidade": null, "padrao": null, "classificacao": "CONFIRMADO", "origem": "SRC-SYN-A p.8"},
+       {"nome": "Steps", "tipo": "numerico", "intervalo_literal": "1 - 10", "min": 1, "max": 10, "valores": null, "faixas": null, "unidade": null, "padrao": null, "classificacao": "EVIDENCIADO", "origem": "SRC-SYN-A p.8"}
+     ]}
+  ],
+  "parametros_orfaos": [],
+  "looper_rhythm": [
+    {"nome": "LP-SYN", "secao_chart": "LOOPER", "dsp": {"valor": 7, "fonte": "SRC-SYN-A p.7", "escala": "SYN-1 fw 1.0", "motivo_ausencia": null}, "parametros": [], "classificacao": "EVIDENCIADO"}
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g5n.local/schemas/patch-report.schema.json",
+  "title": "Relatório do g5n-patch-inspector (documental; sem teste físico)",
+  "type": "object",
+  "required": [
+    "report_version",
+    "patch",
+    "verdict",
+    "counts",
+    "chain",
+    "dsp",
+    "findings",
+    "unknowns",
+    "warnings",
+    "provenance"
+  ],
+  "properties": {
+    "report_version": {
+      "const": 1
+    },
+    "verdict": {
+      "enum": [
+        "REPROVADO",
+        "INCOMPLETO",
+        "NAO_VERIFICAVEL",
+        "TEORICAMENTE_COMPATIVEL_DOCUMENTAL"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "level",
+          "code",
+          "where",
+          "message"
+        ],
+        "properties": {
+          "level": {
+            "enum": [
+              "reprovado",
+              "incompleto",
+              "nao_verificavel",
+              "aviso"
+            ]
+          }
+        }
+      }
+    },
+    "chain": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "order",
+          "effect",
+          "status",
+          "parameters"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "found",
+              "not_found",
+              "outside_chain"
+            ]
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "value",
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "ok",
+                    "out_of_range",
+                    "invalid_type",
+                    "invalid_value",
+                    "unknown_parameter",
+                    "unknown_value",
+                    "not_verifiable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "minItems": 1
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "format",
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "scale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

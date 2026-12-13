@@ -1,6 +1,6 @@
 # Especificação dos Consultores (Etapa 08)
 
-Fonte oficial. Status: **especificação aprovada; implementação em andamento**: Os cinco agentes da especificação estão implementados com **validação parcial** (§16–§20); skills pendentes; contrato v1, propostas de conhecimento e renderizador existem (`schemas/`, `scripts/`). Tone e audio operam como PRODUCER **provisório** (sem Write/Bash, §18). Decisões: D-048 a D-078.
+Fonte oficial. Status: **especificação aprovada; implementação em andamento**: Os cinco agentes da especificação estão implementados com **validação parcial** (§16–§20); skills pendentes; contrato v1, propostas de conhecimento e renderizador existem (`schemas/`, `scripts/`). Tone e audio operam como PRODUCER **provisório** (sem Write/Bash, §18). Decisões: D-048 a D-081.
 
 **Legenda:** [D] documentado (docs oficiais `sub-agents` e `cli-reference`, lidas em 2026-12-09; Claude Code instalado 2.1.340) · [P] proposta do laboratório · [T] testado na prática. **[T] só onde indicado no §9 e no §16.** Não consultados nesta sessão: `skills`, `permissions`, `costs` e os 5 artigos de pesquisa da Anthropic (§13 do prompt); suas lições não são citadas aqui.
 
@@ -279,3 +279,23 @@ Legenda: **T** testado, determinístico · **T\*** testado em execução real, a
 **Observadas (7 em 11 runs de consultores até o bloco 03):** (1) `evidence[]` em strings; (2) `gap` como texto; (3) campo obrigatório omitido (`blocked`); (4) envelope próprio (`status`/`summary`); (5) enums traduzidos (`auditiva`, `documental`); (6) campo extra (`evidence_note`) e texto livre em campo numérico (Haiku); (7) `confirmado` com contradição listada. Comum a todas: o formato estava descrito em prosa; a conformidade era só instruída.
 **Medida simples adotada:** envelope **literal** e enums **explícitos** no corpo do agente (T0 testa a presença) + validação externa (`contract`) + corretor de domínio. Resultado: 4/4 em Sonnet (tone/audio, 2 cada) após a medida. Haiku, usado só como proxy barato: **0 de 3 passaram** (tone 0/1, run 47: campo extra `evidence_note`; audio 0/2, run 45: `class` fora do enum e texto em campo numérico, run 48: sem JSON único). Amostra pequena e fora do modelo-alvo (sonnet): não conclui sobre Haiku em geral, mas não usar como produtor de envelope complexo sem nova evidência.
 **Não adotado (complexidade):** repair automático, pós-processamento do JSON, `--json-schema` agora. Ficam para a etapa 11 (§19): re-delegação única com a lista de erros; `--json-schema` [T*, §9] como opção do pipeline. `extract_json` já tolera cerca ```` ```json ```` .
+
+## 22. Skills e ferramentas determinísticas (etapa 09, bloco 01; D-079 a D-081)
+Três skills em `.claude/skills/<nome>/SKILL.md` (41–46 linhas, só `name`/`description`: **sem `allowed-tools`, nenhuma permissão nova**) sobre scripts stdlib em `scripts/`:
+| Skill | Script | Contratos | Estado |
+|---|---|---|---|
+| `g5n-effect-catalog` | `g5n_catalog.py` (`effect`, `param`, `search`, `check`, `summary`) | catálogo `g5n_fx_catalog/1` (+ `limites` por firmware) | executável e testado |
+| `g5n-patch-inspector` | `g5n_patch.py` | `schemas/patch.schema.json` → `schemas/patch-report.schema.json` | executável e testado |
+| `g5n-dsp-analyzer` | `g5n_dsp.py` | cadeia → `schemas/dsp-report.schema.json` | executável e testado |
+**Regras de produto:** custo desconhecido ≠ 0 (total `indeterminado`, só `lower_bound` rotulado); estimativa só com `basis`, separada do catálogo, nunca prova excesso; limites por firmware, sem extrapolação; `device_verified` sempre `false`; veredito documental, sem fidelidade sonora; `declarations` de "testado/garantido" recusadas; custo declarado sem fonte não vira conhecido; saída determinística com proveniência (sha256 do catálogo, sem caminho local).
+**Dados:** o repositório só tem fixtures sintéticas (`tests/fixtures/catalog/`, `patches/`). O catálogo real (derivado de PDF de terceiros) fica **fora** do repositório (D-061); informe `--catalog`/`G5N_CATALOG`. Rótulo original da v1 preservado (`source_label`); `validation: documental` sempre; mapeamento provisório de `class`: CONFIRMADO → confirmado (documental, não validação experimental), EVIDENCIADO → provável (D-079).
+**Evidência de execução [T]** (Claude Code instalado; Haiku, sessão principal, 5 chamadas, ≈ US$ 0,02): o `init` lista as três skills; a sessão carregou a skill pela ferramenta `Skill`, executou o script e respondeu corretamente (Alpha = 12 com fonte; cadeia com Beta ⇒ "indeterminado, 42 é limite inferior"; patch ⇒ `NAO_VERIFICAVEL`). Sem permissão de `Bash` o modelo declarou "análise manual, não confirmada pelo script" (comportamento desejado). **Achados:** o modelo procurou o script na pasta da skill e variou o comando (`cd`, `-I`): regras `Bash(...)` literais podem não casar → instrução "raiz do repositório, comando literal" (testada em T0) e, na etapa 11, comando fixado pela orquestração. Execução com catálogo real (local): carregou e passou no `check`; 28 de 30 cadeias aleatórias idênticas à calculadora da v1; as 2 divergências são deliberadas (v1 aplicava 9 módulos a qualquer firmware; v2 só onde o catálogo documenta).
+**Integração com os agentes — nada declarado funcional:** nenhum agente tem `Bash` (`Read/Grep/Glob` apenas) e nenhuma skill consta nos campos dos agentes (`skills` segue não validado, §9).
+| Agente | Uso previsto | Hoje |
+|---|---|---|
+| director | roteia conta de DSP/validação para script (D-021: o mais barato suficiente) | não executa; depende da orquestração (etapa 11) |
+| specialist | cita resultados do catálogo recebidos em `refs` | possível via `refs` com saída gravada por humano/pipeline; **não testado com modelo** |
+| research-specialist | usa `check` como insumo de curadoria (propostas, D-071) | idem |
+| tone-engineer | consulta o catálogo por `refs`; patch proposto é validado **externamente** pelo inspetor | idem; ativação do PRODUCER no §18 |
+| audio-engineer | não se aplica (skill de comparação de áudio: bloco futuro) | — |
+A integração por orquestração (re-delegação com erros, §19) permanece requisito da etapa 11.

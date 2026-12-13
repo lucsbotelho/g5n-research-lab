@@ -247,3 +247,16 @@ Falhas recorrentes de JSON (7 em 11 runs) tinham causa comum: formato descrito e
 
 ## D-078 — 2026-12-12 — Encerramento da etapa 08 (condicionado à aprovação humana)
 Cinco agentes implementados; critérios instanciáveis hoje com evidência; 72 testes automatizados (46 + 15 + 11); auditoria de permissões, dependências (só `jsonschema` e transitivas, `.venv` ignorado), privacidade e v1 (intocada) sem achados. Residuais **não bloqueantes**, transferidos: economia/cache/skill (09), registro de conhecimento (10), validação determinística na orquestração e ativação do PRODUCER (11), repetição N≥3 e delegação real do diretor a tone/audio. Validação permanece **parcial**: nada declarado completo. Vigora após aprovação e commit pelo humano.
+
+**Aprovação humana (2026-12-12):** D-077 e D-078 aprovadas; etapa 08 encerrada (commit `5482f9c`).
+
+## D-079 — 2026-12-12 — Catálogo de efeitos: formato, dados e classes
+Formato `g5n_fx_catalog/1` da v1 mantido, mais bloco opcional `limites` (DSP e nº de módulos, por firmware, com fonte). Dados reais **fora** do repositório (D-061): só `--catalog`/`G5N_CATALOG`; fixtures sintéticas no repositório. Rótulo original da v1 **preservado** (`source_label`); toda saída traz `validation: "documental"` e `device_verified: false`: CONFIRMADO na v1 é confirmação pelo documento-fonte, **não** validação experimental nem prova física na G5n. `class` é mapeamento **provisório** só para consulta (CONFIRMADO → confirmado documental, EVIDENCIADO → provável, ausente → desconhecido, outro → hipótese). Revisão do modelo de evidências: etapa 10. `AGENT_SPEC.md` §22.
+
+**Aprovação humana (2026-12-12):** D-079 (com o ajuste acima), D-080 e D-081 aprovadas.
+
+## D-080 — 2026-12-12 — Skills da etapa 09: forma e permissões
+Cada skill: `.claude/skills/<nome>/SKILL.md` ≤100 linhas, só `name`/`description` (**sem `allowed-tools`**: nenhuma permissão nova), responsabilidade, entrada, saída, erros, critérios, exemplo executável (testado) e nota de integração honesta. Lógica em scripts stdlib com JSON e exit codes (0 executou · 1 `check` com erros · 2 entrada inválida). Integração com os agentes **não declarada**: sem `Bash` nos agentes, depende da etapa 11 e do §18. Concretiza D-026.
+
+## D-081 — 2026-12-12 — Regras do analisador de DSP e do inspetor de patch
+Três estados de custo (conhecido, estimado com `basis`, desconhecido); total `determinado`/`estimado`/`indeterminado` (sem total quando há desconhecido; só limite inferior rotulado); estimativa não prova excesso nem vira dado do catálogo; limites e máximo de módulos **por firmware, sem extrapolação** (diverge da v1, que aplicava 9 módulos a qualquer firmware); veredito de patch documental (REPROVADO > INCOMPLETO > NAO_VERIFICAVEL > TEORICAMENTE_COMPATIVEL_DOCUMENTAL), sem afirmar fidelidade nem funcionamento físico; custo declarado sem fonte e declarações "testado/garantido" não são aceitos. Concretiza D-010 e a regra "custo desconhecido ≠ 0".

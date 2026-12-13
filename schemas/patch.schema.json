@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g5n.local/schemas/patch.schema.json",
+  "title": "Patch estruturado (entrada do g5n-patch-inspector; formato provisório, alinhado a result.patch do tone-engineer)",
+  "type": "object",
+  "required": [
+    "chain"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "firmware": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "chain": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "effect"
+        ],
+        "properties": {
+          "order": {
+            "type": "integer"
+          },
+          "effect": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parameters": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "dsp_cost": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "const": "desconhecido"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "dsp": {
+      "type": "object",
+      "properties": {
+        "known_sum": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string"
+        },
+        "lower_bound": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        }
+      }
+    },
+    "declarations": {
+      "type": "object"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

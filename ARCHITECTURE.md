@@ -29,6 +29,7 @@ tests/{unit,contract,behavioral,integration}/
 - Carregamento progressivo: detalhe em `references/`, lido só se necessário.
 - Critérios de aceitação explícitos no SKILL.md. Sem pastas auxiliares vazias.
 - Alteração definitiva exige aprovação humana (D-020).
+- Implementadas (etapa 09, bloco 01): `g5n-effect-catalog`, `g5n-patch-inspector`, `g5n-dsp-analyzer` (`AGENT_SPEC.md` §22); scripts stdlib em `scripts/`, dados reais fora do repositório (D-061).
 
 ## 4. Agentes (D-027)
 - `.claude/agents/<nome>.md`, meta ≤80 linhas.

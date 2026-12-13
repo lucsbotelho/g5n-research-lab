@@ -1,0 +1,68 @@
+{
+  "name": "Exemplo sintético",
+  "target": {
+    "model": "SYN-1",
+    "firmware": "1.0"
+  },
+  "chain": [
+    {
+      "order": 1,
+      "effect": "Alpha",
+      "parameters": [
+        {
+          "name": "Gain",
+          "value": 30,
+          "unit": "%"
+        },
+        {
+          "name": "Tone",
+          "value": 50,
+          "unit": "%"
+        }
+      ],
+      "dsp_cost": 12
+    },
+    {
+      "order": 2,
+      "effect": "Beta",
+      "parameters": [
+        {
+          "name": "Time",
+          "value": 120,
+          "unit": "ms"
+        },
+        {
+          "name": "Mix",
+          "value": 15,
+          "unit": "%"
+        }
+      ],
+      "dsp_cost": "desconhecido"
+    },
+    {
+      "order": 3,
+      "effect": "Gamma",
+      "parameters": [
+        {
+          "name": "Level",
+          "value": -12,
+          "unit": "dB"
+        },
+        {
+          "name": "Decay",
+          "value": 1.8,
+          "unit": "s"
+        }
+      ],
+      "dsp_cost": 30
+    }
+  ],
+  "dsp": {
+    "known_sum": 42,
+    "status": "indeterminado",
+    "lower_bound": 42
+  },
+  "assumptions": [
+    "cadeia teórica"
+  ]
+}

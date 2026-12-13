@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g5n.local/schemas/dsp-report.schema.json",
+  "title": "Relatório do g5n-dsp-analyzer (custo desconhecido nunca é zero)",
+  "type": "object",
+  "required": [
+    "firmware",
+    "n_modules",
+    "costs",
+    "known_sum",
+    "estimated_sum",
+    "unknown",
+    "total",
+    "verdict",
+    "messages",
+    "warnings",
+    "provenance"
+  ],
+  "properties": {
+    "verdict": {
+      "enum": [
+        "INCOMPATIVEL_DOCUMENTADO",
+        "INDETERMINADO",
+        "DENTRO_DO_LIMITE_ARITMETICO"
+      ]
+    },
+    "costs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "effect",
+          "status",
+          "value"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "known",
+              "estimated",
+              "unknown",
+              "outside_chain",
+              "nonexistent"
+            ]
+          }
+        }
+      }
+    },
+    "total": {
+      "type": "object",
+      "required": [
+        "status",
+        "value",
+        "lower_bound",
+        "note"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "determinado",
+            "estimado",
+            "indeterminado"
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "format",
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "scale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "total": {
+            "properties": {
+              "status": {
+                "const": "indeterminado"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "total": {
+            "properties": {
+              "value": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "DENTRO_DO_LIMITE_ARITMETICO"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "total": {
+            "properties": {
+              "status": {
+                "const": "determinado"
+              }
+            }
+          },
+          "unknown": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

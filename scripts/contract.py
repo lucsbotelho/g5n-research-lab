@@ -2,7 +2,7 @@
 """Contrato de comunicação (D-030, D-054, D-055): validação por JSON Schema (jsonschema, Draft 2020-12; D-036)
 e triagem determinística da saída de subagentes. Requer `jsonschema` (use `.venv/`).
 
-CLI: contract.py <delegation|result> [arquivo|-]  → exit 0 válido · 1 inválido · 2 uso/E/S · 3 sem jsonschema.
+CLI: contract.py <delegation|result|proposal|patch|dsp_report|patch_report> [arquivo|-]  → exit 0 válido · 1 inválido · 2 uso/E/S · 3 sem jsonschema.
 """
 import json
 import re
@@ -11,7 +11,8 @@ from pathlib import Path
 
 SCHEMAS = Path(__file__).resolve().parents[1] / "schemas"
 KINDS = {"delegation": "delegation.schema.json", "result": "result.schema.json",
-         "proposal": "knowledge-proposal.schema.json"}
+         "proposal": "knowledge-proposal.schema.json", "patch": "patch.schema.json",
+         "dsp_report": "dsp-report.schema.json", "patch_report": "patch-report.schema.json"}
 FENCE = re.compile(r"```(?:json)?\s*\n(.*?)\n```", re.S)
 FINAL_OK = {"DONE", "CACHED"}
 

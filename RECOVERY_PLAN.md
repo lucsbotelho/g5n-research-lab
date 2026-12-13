@@ -43,3 +43,13 @@ Padrão: **privado até decisão explícita**. O repositório é público: nenhu
 - Intervalos não interpretados (9) e custos DSP nulos (22) permanecem desconhecidos até fonte.
 - Patches auxiliares: origem, modelo e firmware não confirmados; triagem futura, fora do escopo atual.
 - Pesquisa de rigs de artistas: parte provável/sem fonte; reaproveitar apenas como hipótese.
+
+## 6. Registro de reaproveitamento (etapa 09, bloco 01)
+| Componente da v1 | Tratamento na v2 |
+|---|---|
+| TOOL-0004 `g5n_dsp` (calculadora) | **Refatorada** em `scripts/g5n_dsp.py`: mesma lógica de vereditos, acrescidos estimativa rotulada e limites por firmware (divergência deliberada; 28/30 cadeias iguais, 2 diferem só por isso) |
+| TOOL-0005 `g5n_preset_validator` | **Refatorado** em `scripts/g5n_patch.py` (faixas, discreto/misto, intervalo não interpretado, declarações sem evidência, precedência de veredito), com formato de patch alinhado ao tone-engineer |
+| TOOL-0003 `g5n_catalog` (formato) | Só o **formato** `g5n_fx_catalog/1` é aceito; parser/montagem de PDF **não** reaproveitados (etapa 10, após decisão de licença) |
+| `g5n_fx_catalog.json` (dados) | **Não copiado**: lido localmente, só leitura, para validar as ferramentas; dados reais ficam fora do repositório (D-061) |
+| Casos de regressão | Cenários equivalentes reescritos com dados sintéticos; mapeamento aos 21 IDs: etapa 12 |
+A v1 permaneceu intocada (nenhum arquivo modificado; execução com `-B`).

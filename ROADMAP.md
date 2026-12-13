@@ -11,8 +11,8 @@ Status: ✅ concluída · 🔄 em execução · ⬜ pendente. Cada etapa exige a
 | 05 | Planejamento funcional | ✅ |
 | 06 | Arquitetura técnica | ✅ |
 | 07 | Engenharia de eficiência operacional | ✅ (3876c6d publicado e sincronizado, validação humana) |
-| 08 | Construção dos agentes | 🔄 especificação aprovada; cinco agentes implementados e validados parcialmente (tone e audio como PRODUCER provisório); contrato v1, propostas e renderizador prontos; **encerramento proposto (D-078), aguardando aprovação e commit**; validação integrada fica na etapa 11 |
-| 09 | Construção das skills | ⬜ |
+| 08 | Construção dos agentes | ✅ especificação aprovada; cinco agentes implementados e validados parcialmente (tone e audio como PRODUCER provisório); contrato v1, propostas e renderizador prontos; **encerrada** (D-078; commit `5482f9c`); validação integrada fica na etapa 11 |
+| 09 | Construção das skills | 🔄 bloco 01: catálogo de efeitos, inspetor de patch e analisador de DSP (scripts, contratos e 79 testes novos); demais pendentes |
 | 10 | Base de conhecimento | ⬜ |
 | 11 | Orquestração | ⬜ |
 | 12 | Validação prática | ⬜ |
